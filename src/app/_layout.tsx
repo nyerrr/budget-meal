@@ -16,7 +16,9 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.card },
         }}
       >
-        <Stack.Screen name="index" options={{ title: 'Budget meal' }} />
+        <Stack.Screen name="index" options={{ title: 'Budget' }} />
+        <Stack.Screen name="days" options={{ title: 'Days' }} />
+        <Stack.Screen name="meals" options={{ title: 'Meals a day' }} />
         <Stack.Screen name="pantry" options={{ title: 'Pantry' }} />
         <Stack.Screen name="plan" options={{ title: 'Meal plan' }} />
         <Stack.Screen name="shopping" options={{ title: 'Shopping list' }} />

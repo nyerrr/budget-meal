@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StepProgress } from '@/components/step';
 import { Button, Card } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { INGREDIENTS, INGREDIENTS_BY_CATEGORY, type IngredientMeta } from '@/data/dishes';
@@ -40,6 +41,8 @@ function titleCase(value: string): string {
 
 export default function PantryScreen() {
   const { owned, ownedSet, plan, toggleOwned, clearOwned, build } = usePlan();
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const editing = edit === '1';
   const [query, setQuery] = useState('');
 
   const q = query.trim().toLowerCase();
@@ -51,7 +54,7 @@ export default function PantryScreen() {
   const savings = plan ? planTotal(plan, EMPTY_PANTRY) - planTotal(plan, ownedSet) : 0;
 
   const primaryAction = () => {
-    if (plan) {
+    if (editing) {
       router.back();
       return;
     }
@@ -62,6 +65,8 @@ export default function PantryScreen() {
   return (
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+        {editing ? null : <StepProgress step={4} />}
+
         <Text style={styles.intro}>
           Tick the ingredients you already have at home so you don’t pay for them twice. The plan
           costs less as a result.
@@ -140,7 +145,7 @@ export default function PantryScreen() {
             : `${owned.length} ${owned.length === 1 ? 'ingredient' : 'ingredients'} already at home`}
           {savings > 0.01 ? ` · saves ${peso(savings)}` : ''}
         </Text>
-        <Button label={plan ? 'Back to the list' : 'Build my plan'} onPress={primaryAction} />
+        <Button label={editing ? 'Back to the list' : 'Build my plan'} onPress={primaryAction} />
       </View>
     </View>
   );

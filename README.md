@@ -16,11 +16,15 @@ Eating on a tight budget usually means guessing at the palengke. This app keeps 
 
 | Route | Screen | What it does |
 | --- | --- | --- |
-| `src/app/index.tsx` | Budget | Pick budget, days, and meals per day; shows the per-meal allowance |
-| `src/app/pantry.tsx` | Pantry | Tick the ingredients you already have at home |
+| `src/app/index.tsx` | Step 1 · Budget | How much money you have for the whole plan |
+| `src/app/days.tsx` | Step 2 · Days | How many days to plan for |
+| `src/app/meals.tsx` | Step 3 · Meals | How many meals a day, plus the per-meal allowance |
+| `src/app/pantry.tsx` | Step 4 · Pantry | Tick the ingredients you already have at home |
 | `src/app/plan.tsx` | Meal plan | Auto-generated plan; tap any slot to swap that dish |
 | `src/app/shopping.tsx` | Shopping list | What to buy vs what you already have, with totals against budget |
 | `src/app/dish/[name].tsx` | Dish detail | Cook time, equipment, ingredients, and cost breakdown |
+
+Setup is a four-step wizard — **Budget → Days → Meals → Pantry** — with one question per screen, then the plan is generated. The shared step shell (`src/components/step.tsx`) shows the progress dots and the pinned Next button.
 
 How the plan is built: each slot spends `remaining budget / remaining slots`, so the plan uses the money instead of leaving it unspent. Dishes repeat only when the budget is below the cheapest possible plan.
 
@@ -79,7 +83,7 @@ npm run verify:plan  # planner invariants: budget, variety, shopping reconciliat
 ```
 src/
   app/          routes (Expo Router, file-based)
-  components/   shared UI primitives
+  components/   shared UI primitives and the step shell
   context/      plan state shared across screens
   data/         generated dish data (do not edit by hand)
   lib/          planner, money formatting, labels

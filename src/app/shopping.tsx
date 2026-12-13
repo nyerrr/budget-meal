@@ -116,7 +116,7 @@ export default function ShoppingScreen() {
       <Button
         label="Edit pantry"
         variant="secondary"
-        onPress={() => router.push('/pantry')}
+        onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
       />
       <Button label="Back to plan" variant="secondary" onPress={() => router.back()} />
     </ScrollView>
