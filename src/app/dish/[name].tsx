@@ -1,12 +1,15 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, Divider } from '@/components/ui';
+import { usePlan } from '@/context/plan';
 import { DISH_BY_NAME } from '@/data/dishes';
 import { duration, peso } from '@/lib/format';
+import { servingCost } from '@/lib/plan';
 import { colors, radius, spacing } from '@/theme';
 
 export default function DishScreen() {
   const params = useLocalSearchParams<{ name?: string | string[] }>();
+  const { ownedSet } = usePlan();
   const raw = Array.isArray(params.name) ? params.name[0] : params.name;
   const name = raw ? decodeURIComponent(raw) : '';
   const dish = DISH_BY_NAME[name];
@@ -22,6 +25,8 @@ export default function DishScreen() {
   }
 
   const riceCost = dish.withRicePerServing - dish.costPerServing;
+  const effective = servingCost(dish, ownedSet);
+  const saved = Math.round((dish.withRicePerServing - effective) * 100) / 100;
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -53,20 +58,28 @@ export default function DishScreen() {
 
       <Text style={styles.sectionTitle}>Sangkap</Text>
       <Card style={styles.ingredientsCard}>
-        {dish.ingredients.map((ingredient, index) => (
-          <View
-            key={`${ingredient.name}-${ingredient.unit}`}
-            style={[styles.item, index === dish.ingredients.length - 1 && styles.itemLast]}
-          >
-            <View style={styles.itemText}>
-              <Text style={styles.itemName}>{ingredient.name}</Text>
-              <Text style={styles.itemQty}>
-                {ingredient.qty} {ingredient.unit}
+        {dish.ingredients.map((ingredient, index) => {
+          const owned = ownedSet.has(ingredient.name);
+          return (
+            <View
+              key={`${ingredient.name}-${ingredient.unit}`}
+              style={[styles.item, index === dish.ingredients.length - 1 && styles.itemLast]}
+            >
+              <View style={styles.itemText}>
+                <Text style={[styles.itemName, owned && styles.ownedText]}>
+                  {ingredient.name}
+                  {owned ? ' · meron ka na' : ''}
+                </Text>
+                <Text style={styles.itemQty}>
+                  {ingredient.qty} {ingredient.unit}
+                </Text>
+              </View>
+              <Text style={[styles.itemCost, owned && styles.ownedText]}>
+                {peso(ingredient.cost)}
               </Text>
             </View>
-            <Text style={styles.itemCost}>{peso(ingredient.cost)}</Text>
-          </View>
-        ))}
+          );
+        })}
       </Card>
 
       <Card style={styles.costCard}>
@@ -82,10 +95,16 @@ export default function DishScreen() {
           <Text style={styles.summaryLabel}>Bigas kada serving</Text>
           <Text style={styles.summaryValue}>{peso(riceCost)}</Text>
         </View>
+        {saved > 0.01 ? (
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Tipid sa sangkap na meron ka</Text>
+            <Text style={styles.savedValue}>−{peso(saved)}</Text>
+          </View>
+        ) : null}
         <Divider />
         <View style={styles.summaryRow}>
           <Text style={styles.totalLabel}>Bawat serving, may kanin</Text>
-          <Text style={styles.totalValue}>{peso(dish.withRicePerServing)}</Text>
+          <Text style={styles.totalValue}>{peso(effective)}</Text>
         </View>
       </Card>
 
@@ -190,6 +209,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: colors.text,
+  },
+  ownedText: {
+    color: colors.muted,
+  },
+  savedValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.brand,
   },
   costCard: {
     backgroundColor: colors.brandSoft,

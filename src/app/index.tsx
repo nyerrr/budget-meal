@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Card, Chip } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { peso, pesoShort } from '@/lib/format';
@@ -11,7 +11,7 @@ const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 const MEAL_OPTIONS = [1, 2, 3];
 
 export default function BudgetScreen() {
-  const { budget, days, mealsPerDay, setBudget, setDays, setMealsPerDay, build } = usePlan();
+  const { budget, days, mealsPerDay, owned, setBudget, setDays, setMealsPerDay } = usePlan();
 
   const slots = days * mealsPerDay;
   const perMeal = slots > 0 ? budget / slots : 0;
@@ -20,8 +20,7 @@ export default function BudgetScreen() {
   const tooSmall = budget > 0 && budget < minimum;
 
   const start = () => {
-    build();
-    router.push('/plan');
+    router.push('/pantry');
   };
 
   return (
@@ -79,6 +78,21 @@ export default function BudgetScreen() {
         ))}
       </View>
 
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Piliin ang sangkap na meron ka na sa bahay"
+        onPress={() => router.push('/pantry')}
+        style={({ pressed }) => [styles.pantryRow, pressed && styles.pressed]}
+      >
+        <View style={styles.pantryText}>
+          <Text style={styles.pantryTitle}>Sangkap sa bahay</Text>
+          <Text style={styles.pantryMeta}>
+            {owned.length === 0 ? 'Wala pang napili' : `${owned.length} napili`}
+          </Text>
+        </View>
+        <Text style={styles.link}>Piliin</Text>
+      </Pressable>
+
       <Card style={styles.summary}>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Bawat kain</Text>
@@ -106,7 +120,7 @@ export default function BudgetScreen() {
         </View>
       ) : null}
 
-      <Button label="Gumawa ng plan" onPress={start} disabled={budget === 0} />
+      <Button label="Susunod" onPress={start} disabled={budget === 0} />
       <Text style={styles.footnote}>
         Naka-base sa presyo ng 50 Pinoy ulam at 54 sangkap. Puwede mong palitan ang bawat meal
         pagkatapos.
@@ -158,6 +172,38 @@ const styles = StyleSheet.create({
     borderColor: colors.brandSoft,
     gap: spacing.sm,
     marginTop: spacing.sm,
+  },
+  pantryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  pantryText: {
+    flex: 1,
+    gap: 2,
+  },
+  pantryTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  pantryMeta: {
+    fontSize: 13,
+    color: colors.muted,
+  },
+  link: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.brand,
   },
   summaryRow: {
     flexDirection: 'row',

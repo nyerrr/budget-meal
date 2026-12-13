@@ -5,11 +5,11 @@ import { Button, Card, Divider } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { duration, peso } from '@/lib/format';
 import { dayLabel, mealLabel } from '@/lib/labels';
-import { budgetStatus, dishOf, swapOptions } from '@/lib/plan';
+import { budgetStatus, dishOf, servingCost, swapOptions } from '@/lib/plan';
 import { colors, radius, spacing, tap } from '@/theme';
 
 export default function PlanScreen() {
-  const { plan, budget, build, swap } = usePlan();
+  const { plan, budget, ownedSet, build, swap } = usePlan();
   const [editing, setEditing] = useState<{ day: number; meal: number } | null>(null);
 
   if (!plan) {
@@ -22,7 +22,7 @@ export default function PlanScreen() {
     );
   }
 
-  const status = budgetStatus(plan, budget);
+  const status = budgetStatus(plan, budget, ownedSet);
 
   return (
     <View style={styles.flex}>
@@ -50,11 +50,16 @@ export default function PlanScreen() {
               ? `Sobra ng ${peso(Math.abs(status.remaining))}`
               : `Natitira: ${peso(status.remaining)}`}
           </Text>
+          {status.saved > 0.01 ? (
+            <Text style={styles.saved}>
+              Tipid sa sangkap na meron ka na: {peso(status.saved)}
+            </Text>
+          ) : null}
         </Card>
 
         {plan.grid.map((row, day) => {
           const dayTotal = row.reduce(
-            (sum, _name, meal) => sum + dishOf(plan, day, meal).withRicePerServing,
+            (sum, _name, meal) => sum + servingCost(dishOf(plan, day, meal), ownedSet),
             0,
           );
           return (
@@ -65,12 +70,13 @@ export default function PlanScreen() {
               </View>
               {row.map((name, meal) => {
                 const dish = dishOf(plan, day, meal);
+                const cost = servingCost(dish, ownedSet);
                 return (
                   <Pressable
                     key={meal}
                     accessibilityRole="button"
                     accessibilityLabel={`${mealLabel(meal, plan.mealsPerDay)}: ${dish.name}, ${peso(
-                      dish.withRicePerServing,
+                      cost,
                     )}. Pindutin para palitan.`}
                     onPress={() => setEditing({ day, meal })}
                     style={({ pressed }) => [styles.meal, pressed && styles.pressed]}
@@ -83,7 +89,7 @@ export default function PlanScreen() {
                       </Text>
                     </View>
                     <View style={styles.mealRight}>
-                      <Text style={styles.cost}>{peso(dish.withRicePerServing)}</Text>
+                      <Text style={styles.cost}>{peso(cost)}</Text>
                       <Pressable
                         hitSlop={10}
                         accessibilityRole="link"
@@ -130,13 +136,13 @@ export default function PlanScreen() {
               </View>
               <Divider />
               <FlatList
-                data={swapOptions(plan, editing.day, editing.meal)}
+                data={swapOptions(plan, editing.day, editing.meal, ownedSet)}
                 keyExtractor={(item) => item.dish.name}
                 initialNumToRender={12}
                 renderItem={({ item }) => (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${item.dish.name}, ${peso(item.dish.withRicePerServing)}`}
+                    accessibilityLabel={`${item.dish.name}, ${peso(item.cost)}`}
                     onPress={() => {
                       swap(editing.day, editing.meal, item.dish.name);
                       setEditing(null);
@@ -155,7 +161,7 @@ export default function PlanScreen() {
                       </Text>
                     </View>
                     <View style={styles.optionRight}>
-                      <Text style={styles.cost}>{peso(item.dish.withRicePerServing)}</Text>
+                      <Text style={styles.cost}>{peso(item.cost)}</Text>
                       {item.isCurrent ? null : (
                         <Text style={[styles.delta, item.delta > 0 ? styles.deltaUp : styles.deltaDown]}>
                           {item.delta > 0 ? `+${peso(item.delta)}` : peso(item.delta)}
@@ -237,6 +243,10 @@ const styles = StyleSheet.create({
   },
   remainingOver: {
     color: colors.danger,
+  },
+  saved: {
+    fontSize: 14,
+    color: colors.brandDark,
   },
   dayCard: {
     gap: spacing.xs,

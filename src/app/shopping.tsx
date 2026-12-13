@@ -3,11 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Divider } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { peso, quantity, round2 } from '@/lib/format';
-import { RICE_PRICE_PER_GRAM, shoppingList } from '@/lib/plan';
+import { RICE_PRICE_PER_GRAM, shoppingList, type ShoppingItem } from '@/lib/plan';
 import { colors, spacing } from '@/theme';
 
 export default function ShoppingScreen() {
-  const { plan, budget } = usePlan();
+  const { plan, budget, ownedSet } = usePlan();
 
   if (!plan) {
     return (
@@ -19,9 +19,9 @@ export default function ShoppingScreen() {
     );
   }
 
-  const list = shoppingList(plan);
-  const over = list.total > budget + 0.005;
-  const remainder = round2(budget - list.total);
+  const list = shoppingList(plan, ownedSet);
+  const over = list.toBuyTotal > budget + 0.005;
+  const remainder = round2(budget - list.toBuyTotal);
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -30,17 +30,19 @@ export default function ShoppingScreen() {
           {list.meals} {list.meals === 1 ? 'meal' : 'meals'} sa {plan.days} araw
         </Text>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Sangkap</Text>
-          <Text style={styles.summaryValue}>{peso(list.ingredientsCost)}</Text>
+          <Text style={styles.summaryLabel}>Bibilhin</Text>
+          <Text style={styles.summaryValue}>{peso(list.toBuyTotal)}</Text>
         </View>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Bigas ({quantity(list.riceGrams)} g)</Text>
-          <Text style={styles.summaryValue}>{peso(list.riceCost)}</Text>
-        </View>
+        {list.savedTotal > 0.01 ? (
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Meron ka na (tipid)</Text>
+            <Text style={styles.savedValue}>−{peso(list.savedTotal)}</Text>
+          </View>
+        ) : null}
         <Divider />
         <View style={styles.summaryRow}>
-          <Text style={styles.totalLabel}>Kabuuan</Text>
-          <Text style={styles.totalValue}>{peso(list.total)}</Text>
+          <Text style={styles.totalLabel}>Kung bibilhin lahat</Text>
+          <Text style={styles.totalValue}>{peso(list.fullTotal)}</Text>
         </View>
         <Text style={[styles.budgetLine, over && styles.budgetOver]}>
           {over
@@ -51,28 +53,58 @@ export default function ShoppingScreen() {
 
       <Text style={styles.sectionTitle}>Bibilhin</Text>
       <Card style={styles.itemsCard}>
-        {list.items.map((item, index) => (
-          <View
+        {list.toBuy.map((item, index) => (
+          <ItemRow
             key={`${item.name}-${item.unit}`}
-            style={[styles.item, index === list.items.length - 1 && styles.itemLast]}
-          >
-            <View style={styles.itemText}>
-              <Text style={styles.itemName}>{item.name}</Text>
-              <Text style={styles.itemQty}>
-                {quantity(item.qty)} {item.unit}
-              </Text>
-            </View>
-            <Text style={styles.itemCost}>{peso(item.cost)}</Text>
-          </View>
+            item={item}
+            last={index === list.toBuy.length - 1 && list.riceOwned}
+          />
         ))}
-        <View style={[styles.item, styles.itemLast, styles.riceItem]}>
-          <View style={styles.itemText}>
-            <Text style={styles.itemName}>bigas</Text>
-            <Text style={styles.itemQty}>{quantity(list.riceGrams)} g</Text>
-          </View>
-          <Text style={styles.itemCost}>{peso(list.riceCost)}</Text>
-        </View>
+        {list.riceOwned ? null : (
+          <ItemRow
+            item={{
+              name: 'bigas',
+              unit: 'g',
+              qty: list.riceGrams,
+              cost: list.riceCost,
+              owned: false,
+            }}
+            last
+          />
+        )}
+        {list.toBuy.length === 0 ? (
+          <Text style={styles.emptyRow}>Wala nang bibilhin — sagana ang pantry mo.</Text>
+        ) : null}
       </Card>
+
+      {list.owned.length > 0 || list.riceOwned ? (
+        <>
+          <Text style={styles.sectionTitle}>Meron ka na</Text>
+          <Card style={styles.ownedCard}>
+            {list.owned.map((item, index) => (
+              <ItemRow
+                key={`${item.name}-${item.unit}`}
+                item={item}
+                last={index === list.owned.length - 1 && list.riceOwned}
+                muted
+              />
+            ))}
+            {list.riceOwned ? (
+              <ItemRow
+                item={{
+                  name: 'bigas',
+                  unit: 'g',
+                  qty: list.riceGrams,
+                  cost: list.riceCost,
+                  owned: true,
+                }}
+                last
+                muted
+              />
+            ) : null}
+          </Card>
+        </>
+      ) : null}
 
       <Text style={styles.footnote}>
         Presyo kada kilo, bundle, o lata. Bigas lang ang hindi kasama sa recipe ng ulam —{' '}
@@ -80,8 +112,35 @@ export default function ShoppingScreen() {
         rekado.
       </Text>
 
+      <Button
+        label="I-edit ang sangkap sa bahay"
+        variant="secondary"
+        onPress={() => router.push('/pantry')}
+      />
       <Button label="Balik sa plan" variant="secondary" onPress={() => router.back()} />
     </ScrollView>
+  );
+}
+
+function ItemRow({
+  item,
+  last,
+  muted = false,
+}: {
+  item: ShoppingItem;
+  last: boolean;
+  muted?: boolean;
+}) {
+  return (
+    <View style={[styles.item, last && styles.itemLast]}>
+      <View style={styles.itemText}>
+        <Text style={[styles.itemName, muted && styles.mutedText]}>{item.name}</Text>
+        <Text style={styles.itemQty}>
+          {quantity(item.qty)} {item.unit}
+        </Text>
+      </View>
+      <Text style={[styles.itemCost, muted && styles.mutedText]}>{peso(item.cost)}</Text>
+    </View>
   );
 }
 
@@ -132,6 +191,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.brandDark,
   },
+  savedValue: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.brand,
+  },
   totalLabel: {
     fontSize: 18,
     fontWeight: '700',
@@ -159,6 +223,15 @@ const styles = StyleSheet.create({
   itemsCard: {
     paddingVertical: 0,
   },
+  ownedCard: {
+    paddingVertical: 0,
+    backgroundColor: colors.card,
+  },
+  emptyRow: {
+    paddingVertical: spacing.lg,
+    color: colors.muted,
+    fontSize: 15,
+  },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -169,10 +242,6 @@ const styles = StyleSheet.create({
   },
   itemLast: {
     borderBottomWidth: 0,
-  },
-  riceItem: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   itemText: {
     flex: 1,
@@ -192,6 +261,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: colors.text,
+  },
+  mutedText: {
+    color: colors.muted,
+    textDecorationLine: 'line-through',
   },
   footnote: {
     fontSize: 13,

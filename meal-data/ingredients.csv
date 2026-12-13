@@ -1,55 +1,55 @@
-ingredient,sold_as,qty_per_pack,unit,price,price_source
-egg,per piece,1,pc,9,sheet
-talong,1 kg,1000,g,80,sheet
-cooking oil,250 ml,250,ml,35,sheet
-monggo,250 g pack,250,g,35,sheet
-garlic,100 g,100,g,18,sheet
-onion,250 g,250,g,35,sheet
-tomato,250 g,250,g,25,sheet
-malunggay,1 bundle,100,g,15,sheet
-sardines,1 can,155,g,25,sheet
-misua,1 pack,80,g,15,sheet
-pechay,1 bundle,250,g,25,sheet
-soy sauce,200 ml bottle,200,ml,15,sheet
-vinegar,200 ml bottle,200,ml,12,sheet
-sayote,1 kg,1000,g,50,sheet
-ground pork,250 g,250,g,95,sheet
-kangkong,1 bundle,250,g,15,sheet
-rice,1 kg,1000,g,50,sheet
-cocoa tablea,100 g pack,100,g,90,sheet
-sugar,250 g,250,g,22,sheet
-salt,250 g,250,g,10,sheet
-chicken,1 kg,1000,g,200,estimate
-pork,1 kg,1000,g,340,estimate
-galunggong,500 g,500,g,120,estimate
-tilapia,500 g,500,g,75,estimate
-tuyo,100 g pack,100,g,40,estimate
-tinapa,1 pack,200,g,60,estimate
-corned beef,1 can,150,g,40,estimate
-tuna,1 can,155,g,35,estimate
-hotdog,250 g pack,250,g,55,estimate
-tofu,per block,200,g,15,estimate
-sotanghon,100 g pack,100,g,30,estimate
-pancit canton noodles,250 g pack,250,g,45,estimate
-instant noodles,1 pack,60,g,10,estimate
-kalabasa,1 kg,1000,g,50,estimate
-sitaw,1 bundle,250,g,30,estimate
-ampalaya,500 g,500,g,60,estimate
-okra,250 g,250,g,25,estimate
-repolyo,500 g,500,g,45,estimate
-carrot,250 g,250,g,30,estimate
-potato,500 g,500,g,65,estimate
-togue,250 g,250,g,15,estimate
-upo,1 kg,1000,g,40,estimate
-labanos,500 g,500,g,35,estimate
-banana heart,per piece,300,g,25,estimate
-saba banana,per piece,1,pc,6,estimate
-kamote,500 g,500,g,30,estimate
-ginger,100 g,100,g,20,estimate
-sinigang mix,1 sachet,20,g,14,estimate
-coconut milk,200 ml pack,200,ml,40,estimate
-tomato sauce,200 g pack,200,g,22,estimate
-oyster sauce,1 sachet,30,ml,8,estimate
-bagoong,100 g,100,g,25,estimate
-pandesal,per piece,1,pc,4,estimate
-glutinous rice,500 g,500,g,40,estimate
+ingredient,sold_as,qty_per_pack,unit,price,price_source,category
+egg,per piece,1,pc,9,sheet,Karne
+talong,1 kg,1000,g,80,sheet,Gulay
+cooking oil,250 ml,250,ml,35,sheet,Rekado
+monggo,250 g pack,250,g,35,sheet,Dry goods
+garlic,100 g,100,g,18,sheet,Rekado
+onion,250 g,250,g,35,sheet,Rekado
+tomato,250 g,250,g,25,sheet,Gulay
+malunggay,1 bundle,100,g,15,sheet,Gulay
+sardines,1 can,155,g,25,sheet,Canned
+misua,1 pack,80,g,15,sheet,Dry goods
+pechay,1 bundle,250,g,25,sheet,Gulay
+soy sauce,200 ml bottle,200,ml,15,sheet,Rekado
+vinegar,200 ml bottle,200,ml,12,sheet,Rekado
+sayote,1 kg,1000,g,50,sheet,Gulay
+ground pork,250 g,250,g,95,sheet,Karne
+kangkong,1 bundle,250,g,15,sheet,Gulay
+rice,1 kg,1000,g,50,sheet,Bigas
+cocoa tablea,100 g pack,100,g,90,sheet,Dry goods
+sugar,250 g,250,g,22,sheet,Rekado
+salt,250 g,250,g,10,sheet,Rekado
+chicken,1 kg,1000,g,200,estimate,Karne
+pork,1 kg,1000,g,340,estimate,Karne
+galunggong,500 g,500,g,120,estimate,Isda
+tilapia,500 g,500,g,75,estimate,Isda
+tuyo,100 g pack,100,g,40,estimate,Isda
+tinapa,1 pack,200,g,60,estimate,Isda
+corned beef,1 can,150,g,40,estimate,Canned
+tuna,1 can,155,g,35,estimate,Canned
+hotdog,250 g pack,250,g,55,estimate,Karne
+tofu,per block,200,g,15,estimate,Karne
+sotanghon,100 g pack,100,g,30,estimate,Dry goods
+pancit canton noodles,250 g pack,250,g,45,estimate,Dry goods
+instant noodles,1 pack,60,g,10,estimate,Dry goods
+kalabasa,1 kg,1000,g,50,estimate,Gulay
+sitaw,1 bundle,250,g,30,estimate,Gulay
+ampalaya,500 g,500,g,60,estimate,Gulay
+okra,250 g,250,g,25,estimate,Gulay
+repolyo,500 g,500,g,45,estimate,Gulay
+carrot,250 g,250,g,30,estimate,Gulay
+potato,500 g,500,g,65,estimate,Gulay
+togue,250 g,250,g,15,estimate,Gulay
+upo,1 kg,1000,g,40,estimate,Gulay
+labanos,500 g,500,g,35,estimate,Gulay
+banana heart,per piece,300,g,25,estimate,Gulay
+saba banana,per piece,1,pc,6,estimate,Gulay
+kamote,500 g,500,g,30,estimate,Gulay
+ginger,100 g,100,g,20,estimate,Rekado
+sinigang mix,1 sachet,20,g,14,estimate,Rekado
+coconut milk,200 ml pack,200,ml,40,estimate,Canned
+tomato sauce,200 g pack,200,g,22,estimate,Canned
+oyster sauce,1 sachet,30,ml,8,estimate,Rekado
+bagoong,100 g,100,g,25,estimate,Rekado
+pandesal,per piece,1,pc,4,estimate,Dry goods
+glutinous rice,500 g,500,g,40,estimate,Dry goods

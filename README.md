@@ -17,11 +17,21 @@ Eating on a tight budget usually means guessing at the palengke. This app keeps 
 | Route | Screen | What it does |
 | --- | --- | --- |
 | `src/app/index.tsx` | Budget | Pick budget, days, and meals per day; shows the per-meal allowance |
+| `src/app/pantry.tsx` | Sangkap sa bahay | Tick the ingredients you already have at home |
 | `src/app/plan.tsx` | Meal plan | Auto-generated plan; tap any slot to swap that dish |
-| `src/app/shopping.tsx` | Shopping list | All ingredients and rice rolled up, with totals vs budget |
+| `src/app/shopping.tsx` | Shopping list | What to buy vs what you already have, with totals against budget |
 | `src/app/dish/[name].tsx` | Dish detail | Cook time, equipment, ingredients, and cost breakdown |
 
 How the plan is built: each slot spends `remaining budget / remaining slots`, so the plan uses the money instead of leaving it unspent. Dishes repeat only when the budget is below the cheapest possible plan.
+
+## Pantry: what you already have
+
+The pantry step asks which ingredients are already in the house. Picking them has two effects:
+
+1. **The plan gets cheaper.** Owned ingredients are not charged, so the same budget can afford better dishes (the plan screen shows the savings).
+2. **The shopping list splits.** "Bibilhin" lists only what's missing; "Meron ka na" lists what the pantry covers, struck through.
+
+Rice is included — tick `Bigas` and the per-serving rice cost disappears too.
 
 ## Data
 
@@ -30,7 +40,7 @@ How the plan is built: each slot spends `remaining budget / remaining slots`, so
 | File | What it holds |
 | --- | --- |
 | `dishes.csv` | Dish name, servings, cook time, pot/pan, rice per serving, total and per-serving cost |
-| `ingredients.csv` | Ingredient, pack size, price, and where the price came from |
+| `ingredients.csv` | Ingredient, category, pack size, price, and where the price came from |
 | `recipe_ingredients.csv` | Per-dish ingredient quantities and their cost |
 | `build-data.mjs` | Compiles the CSVs into `src/data/dishes.ts` |
 | `cost.py` / `load_data.py` | Early scripts used to sanity-check the costing |
@@ -83,7 +93,7 @@ scripts/        verification scripts
 
 ## Known gaps
 
-- Plan and budget are not persisted yet — a reload starts over
+- Budget, pantry, and plan are not persisted yet — a reload starts over
 - No browse/search screen over the 50 dishes, and no price editor
 - No EAS build config; not yet installed on a physical device
 
