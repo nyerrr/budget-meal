@@ -9,13 +9,13 @@ import { colors, spacing } from '@/theme';
 const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 
 export default function DaysScreen() {
-  const { budget, days, setDays } = usePlan();
+  const { budget, days, people, setDays } = usePlan();
 
   return (
     <StepScreen
-      step={2}
+      step={3}
       title="How many days are you planning for?"
-      hint={`Your ${peso(budget)} budget works out to about ${peso(budget / days)} per day.`}
+      hint={`For ${people} ${people === 1 ? 'person' : 'people'}, your ${peso(budget)} budget is about ${peso(budget / days)} per day.`}
       actionLabel="Next"
       onAction={() => router.push('/meals')}
     >

@@ -28,7 +28,8 @@ export default function ShoppingScreen() {
       <Card style={styles.summary}>
         <Text style={styles.summaryTitle}>
           {list.meals} {list.meals === 1 ? 'meal' : 'meals'} over {plan.days}{' '}
-          {plan.days === 1 ? 'day' : 'days'}
+          {plan.days === 1 ? 'day' : 'days'} for {plan.people}{' '}
+          {plan.people === 1 ? 'person' : 'people'}
         </Text>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>To buy</Text>

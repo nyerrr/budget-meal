@@ -5,7 +5,7 @@ import { Button, Card, Divider } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { duration, peso } from '@/lib/format';
 import { dayLabel, mealLabel } from '@/lib/labels';
-import { budgetStatus, dishOf, servingCost, swapOptions } from '@/lib/plan';
+import { budgetStatus, dishOf, slotCost, swapOptions } from '@/lib/plan';
 import { colors, radius, spacing, tap } from '@/theme';
 
 export default function PlanScreen() {
@@ -45,6 +45,10 @@ export default function PlanScreen() {
             <Text style={styles.summaryLabel}>Budget</Text>
             <Text style={styles.summaryValue}>{peso(status.budget)}</Text>
           </View>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>People</Text>
+            <Text style={styles.summaryValue}>{plan.people}</Text>
+          </View>
           <Text style={[styles.remaining, status.over && styles.remainingOver]}>
             {status.over
               ? `Over by ${peso(Math.abs(status.remaining))}`
@@ -59,7 +63,7 @@ export default function PlanScreen() {
 
         {plan.grid.map((row, day) => {
           const dayTotal = row.reduce(
-            (sum, _name, meal) => sum + servingCost(dishOf(plan, day, meal), ownedSet),
+            (sum, _name, meal) => sum + slotCost(dishOf(plan, day, meal), plan.people, ownedSet),
             0,
           );
           return (
@@ -70,7 +74,7 @@ export default function PlanScreen() {
               </View>
               {row.map((name, meal) => {
                 const dish = dishOf(plan, day, meal);
-                const cost = servingCost(dish, ownedSet);
+                const cost = slotCost(dish, plan.people, ownedSet);
                 return (
                   <Pressable
                     key={meal}

@@ -140,6 +140,61 @@ for (const budget of [200, 500, 1000, 1500, 2000]) {
   }
 }
 
+// People multiplier: every slot is one plate per person.
+for (const people of [1, 2, 4, 6]) {
+  const plan = generatePlan({ budget: 1500, days: 5, mealsPerDay: 3, people }, 99);
+  const slots = plan.days * plan.mealsPerDay;
+  check(`people=${people} stored`, plan.people === people);
+
+  const perPerson = plan.grid
+    .flat()
+    .reduce((sum, name) => sum + servingCost(DISH_BY_NAME[name]), 0);
+  check(
+    `people=${people} total scales`,
+    Math.abs(planTotal(plan) - perPerson * people) <= 0.01 * slots + 0.01,
+    `total=${planTotal(plan)} perPerson=${perPerson}`,
+  );
+
+  // Shopping list quantities and rice scale with the number of plates.
+  const one = shoppingList({ ...plan, people: 1 });
+  const many = shoppingList({ ...plan, people });
+  check(
+    `people=${people} shopping scales`,
+    Math.abs(many.fullTotal - one.fullTotal * people) <= 0.05 * slots * people + 0.05,
+    `full=${many.fullTotal} expected=${one.fullTotal * people}`,
+  );
+  check(
+    `people=${people} rice scales`,
+    Math.abs(many.riceGrams - one.riceGrams * people) < 0.05,
+    `rice=${many.riceGrams} expected=${one.riceGrams * people}`,
+  );
+
+  const status = budgetStatus(plan, 1500);
+  check(
+    `people=${people} status uses people`,
+    Math.abs(status.total - planTotal(plan)) < 0.01,
+  );
+
+  const options = swapOptions(plan, 0, 0);
+  const other = options.find((o) => !o.isCurrent);
+  const current = options.find((o) => o.isCurrent);
+  if (other && current) {
+    check(
+      `people=${people} swap prices people`,
+      Math.abs(other.delta - (other.cost - current.cost)) < 0.01,
+    );
+  }
+}
+
+// A budget too small for everyone must fall back to the cheapest possible plan.
+const tight = generatePlan({ budget: 300, days: 3, mealsPerDay: 3, people: 4 }, 7);
+const tightFloor = CHEAPEST_DISH.withRicePerServing * 9 * 4;
+check(
+  'people floor fallback',
+  planTotal(tight) <= tightFloor + 0.01,
+  `total=${planTotal(tight)} floor=${tightFloor}`,
+);
+
 // Determinism: same seed must produce the same plan.
 const a = generatePlan({ budget: 1000, days: 7, mealsPerDay: 3 }, 42);
 const b = generatePlan({ budget: 1000, days: 7, mealsPerDay: 3 }, 42);

@@ -65,7 +65,7 @@ export default function PantryScreen() {
   return (
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-        {editing ? null : <StepProgress step={4} />}
+        {editing ? null : <StepProgress step={5} />}
 
         <Text style={styles.intro}>
           Tick the ingredients you already have at home so you don’t pay for them twice. The plan

@@ -5,6 +5,8 @@ export type PlanInput = {
   budget: number;
   days: number;
   mealsPerDay: number;
+  /** How many people eat each meal. Defaults to 1. */
+  people?: number;
   /** Ingredients the user already has; their cost is not charged to the plan. */
   pantry?: Pantry;
 };
@@ -16,6 +18,8 @@ export type PlanInput = {
 export type Plan = {
   days: number;
   mealsPerDay: number;
+  /** How many people each meal is cooked for. */
+  people: number;
   grid: string[][];
   seed: number;
 };
@@ -29,6 +33,8 @@ export const MIN_DAYS = 1;
 export const MAX_DAYS = 7;
 export const MIN_MEALS = 1;
 export const MAX_MEALS = 3;
+export const MIN_PEOPLE = 1;
+export const MAX_PEOPLE = 6;
 
 /**
  * Price of rice per gram, derived from the data instead of hardcoded:
@@ -83,6 +89,7 @@ export function normalizeInput(input: PlanInput): PlanInput {
     budget: Math.max(0, Math.round(input.budget)),
     days: clampInt(input.days, MIN_DAYS, MAX_DAYS, 7),
     mealsPerDay: clampInt(input.mealsPerDay, MIN_MEALS, MAX_MEALS, 3),
+    people: clampInt(input.people ?? 1, MIN_PEOPLE, MAX_PEOPLE, 1),
     pantry: input.pantry ?? EMPTY_PANTRY,
   };
 }
@@ -101,9 +108,9 @@ function pickDish(options: Dish[], target: number, cost: (dish: Dish) => number,
 }
 
 export function generatePlan(input: PlanInput, seed = Math.floor(Math.random() * 2 ** 31)): Plan {
-  const { budget, days, mealsPerDay, pantry = EMPTY_PANTRY } = normalizeInput(input);
+  const { budget, days, mealsPerDay, people = 1, pantry = EMPTY_PANTRY } = normalizeInput(input);
   const rnd = mulberry32(seed);
-  const cost = (dish: Dish) => servingCost(dish, pantry);
+  const cost = (dish: Dish) => round2(servingCost(dish, pantry) * people);
   const cheapest = DISHES.reduce((best, dish) => (cost(dish) < cost(best) ? dish : best));
 
   const grid: string[][] = [];
@@ -137,7 +144,7 @@ export function generatePlan(input: PlanInput, seed = Math.floor(Math.random() *
     grid.push(row);
   }
 
-  return { days, mealsPerDay, grid, seed };
+  return { days, mealsPerDay, people, grid, seed };
 }
 
 export function dishOf(plan: Plan, day: number, meal: number): Dish {
@@ -145,12 +152,20 @@ export function dishOf(plan: Plan, day: number, meal: number): Dish {
   return name ? DISH_BY_NAME[name] : CHEAPEST_DISH;
 }
 
+/**
+ * Cost of one slot for the whole table: the per-person serving cost times
+ * `people`. One slot means one plate per person.
+ */
+export function slotCost(dish: Dish, people: number, pantry: Pantry = EMPTY_PANTRY): number {
+  return round2(servingCost(dish, pantry) * people);
+}
+
 export function planTotal(plan: Plan, pantry: Pantry = EMPTY_PANTRY): number {
   let total = 0;
   for (const row of plan.grid) {
     for (const name of row) {
       const dish = DISH_BY_NAME[name];
-      if (dish) total += servingCost(dish, pantry);
+      if (dish) total += slotCost(dish, plan.people, pantry);
     }
   }
   return round2(total);
@@ -200,11 +215,12 @@ export function swapOptions(
   pantry: Pantry = EMPTY_PANTRY,
 ): { dish: Dish; cost: number; delta: number; isCurrent: boolean }[] {
   const current = dishOf(plan, day, meal);
-  const currentCost = servingCost(current, pantry);
+  const costOf = (dish: Dish) => slotCost(dish, plan.people, pantry);
+  const currentCost = costOf(current);
   return [...DISHES]
-    .sort((a, b) => servingCost(a, pantry) - servingCost(b, pantry))
+    .sort((a, b) => costOf(a) - costOf(b))
     .map((dish) => {
-      const cost = servingCost(dish, pantry);
+      const cost = costOf(dish);
       return {
         dish,
         cost,
@@ -245,9 +261,11 @@ export type ShoppingList = {
 
 /**
  * Rolls every slot in the plan into one list of ingredients.
- * A recipe yields `servings` plates, so one slot needs 1/servings of a recipe.
+ * A recipe yields `servings` plates, so one slot needs `people / servings`
+ * of the recipe — one plate per person.
  */
 export function shoppingList(plan: Plan, pantry: Pantry = EMPTY_PANTRY): ShoppingList {
+  const people = plan.people;
   const servingsNeeded = new Map<string, number>();
   for (const row of plan.grid) {
     for (const name of row) {
@@ -263,9 +281,9 @@ export function shoppingList(plan: Plan, pantry: Pantry = EMPTY_PANTRY): Shoppin
     if (!dish) continue;
 
     // Rice that the recipe doesn't list (most ulam dishes are costed with rice on the side).
-    riceGrams += dish.ricePerServing * servings;
+    riceGrams += dish.ricePerServing * servings * people;
 
-    const scale = servings / dish.servings;
+    const scale = (servings * people) / dish.servings;
     for (const ingredient of dish.ingredients) {
       const key = `${ingredient.name}|${ingredient.unit}`;
       const existing = merged.get(key);

@@ -18,7 +18,7 @@ export default function BudgetScreen() {
       hint="This is for all the meals you're about to plan, not per meal."
       actionLabel="Next"
       actionDisabled={budget === 0}
-      onAction={() => router.push('/days')}
+      onAction={() => router.push('/people')}
     >
       <View style={styles.row}>
         {BUDGETS.map((value) => (

@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
-/** Setup screens: budget, days, meals, pantry. */
-export const TOTAL_STEPS = 4;
+/** Setup screens: budget, people, days, meals, pantry. */
+export const TOTAL_STEPS = 5;
 
 /** Progress dots + "Step N of 4", shared by the setup screens. */
 export function StepProgress({ step }: { step: number }) {
