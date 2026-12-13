@@ -35,7 +35,7 @@ export default function DishScreen() {
             <Text style={styles.metaValue}>{duration(dish.cookMinutes)}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Kawali</Text>
+            <Text style={styles.metaLabel}>Kagamitan</Text>
             <Text style={styles.metaValue}>{dish.equipment}</Text>
           </View>
           <View style={styles.metaItem}>

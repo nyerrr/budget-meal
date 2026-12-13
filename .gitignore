@@ -36,6 +36,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# scratch output
+.tmp/
+
 # generated native folders
 /ios
 /android

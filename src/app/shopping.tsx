@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Divider } from '@/components/ui';
 import { usePlan } from '@/context/plan';
-import { peso, quantity } from '@/lib/format';
-import { RICE_PRICE_PER_GRAM, budgetStatus, shoppingList } from '@/lib/plan';
+import { peso, quantity, round2 } from '@/lib/format';
+import { RICE_PRICE_PER_GRAM, shoppingList } from '@/lib/plan';
 import { colors, spacing } from '@/theme';
 
 export default function ShoppingScreen() {
@@ -20,7 +20,8 @@ export default function ShoppingScreen() {
   }
 
   const list = shoppingList(plan);
-  const status = budgetStatus(plan, budget);
+  const over = list.total > budget + 0.005;
+  const remainder = round2(budget - list.total);
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -41,12 +42,10 @@ export default function ShoppingScreen() {
           <Text style={styles.totalLabel}>Kabuuan</Text>
           <Text style={styles.totalValue}>{peso(list.total)}</Text>
         </View>
-        <Text style={[styles.budgetLine, status.over && styles.budgetOver]}>
-          {status.over
-            ? `Sobra ng ${peso(Math.abs(status.remaining))} sa budget`
-            : `Pasok sa budget: ${peso(status.budget)}, natitira ${peso(
-                Math.round((status.budget - list.total) * 100) / 100,
-              )}`}
+        <Text style={[styles.budgetLine, over && styles.budgetOver]}>
+          {over
+            ? `Sobra ng ${peso(Math.abs(remainder))} sa budget`
+            : `Pasok sa budget: ${peso(budget)}, natitira ${peso(remainder)}`}
         </Text>
       </Card>
 

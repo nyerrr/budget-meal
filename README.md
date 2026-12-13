@@ -1,8 +1,8 @@
 # budget-meal
 
-A Filipino meal-planning app that builds a daily/weekly meal plan around a fixed budget, using real recipe costs instead of guesses.
+A Filipino meal-planning app that builds a meal plan around a fixed budget, using real recipe costs instead of guesses.
 
-You tell it how much money you have, how many days, and how many meals a day. It turns that into a plan of ulam that actually fits, with a shopping list of what to buy.
+You tell it how much money you have, how many days, and how many meals a day. It turns that into a plan of ulam that actually fits, plus a shopping list of what to buy.
 
 ## Why
 
@@ -12,12 +12,16 @@ Eating on a tight budget usually means guessing at the palengke. This app keeps 
 - **54 ingredients** with per-pack prices (₱ per kg, per bundle, per can)
 - Every dish cost is derived from its ingredient quantities, not estimated per-dish
 
-## Current state
+## Screens
 
-Work in progress. The data layer and project scaffolding are done; screens are being built with Expo Router.
+| Route | Screen | What it does |
+| --- | --- | --- |
+| `src/app/index.tsx` | Budget | Pick budget, days, and meals per day; shows the per-meal allowance |
+| `src/app/plan.tsx` | Meal plan | Auto-generated plan; tap any slot to swap that dish |
+| `src/app/shopping.tsx` | Shopping list | All ingredients and rice rolled up, with totals vs budget |
+| `src/app/dish/[name].tsx` | Dish detail | Cook time, equipment, ingredients, and cost breakdown |
 
-- Budget screen (budget, days, meals → per-meal allowance)
-- Meal plan, dish detail, shopping list — in progress
+How the plan is built: each slot spends `remaining budget / remaining slots`, so the plan uses the money instead of leaving it unspent. Dishes repeat only when the budget is below the cheapest possible plan.
 
 ## Data
 
@@ -31,12 +35,12 @@ Work in progress. The data layer and project scaffolding are done; screens are b
 | `build-data.mjs` | Compiles the CSVs into `src/data/dishes.ts` |
 | `cost.py` / `load_data.py` | Early scripts used to sanity-check the costing |
 
-Costs are in Philippine pesos. `with_rice_per_serving` already includes the rice, so it is the number to budget against.
+Costs are in Philippine pesos. `with_rice_per_serving` already includes the rice (derived at ₱50/kg), so it is the number to budget against.
 
-Regenerate the app data after editing any CSV:
+After editing any CSV, regenerate the typed data the app imports:
 
 ```bash
-node meal-data/build-data.mjs
+npm run data
 ```
 
 ## Running it
@@ -46,13 +50,42 @@ npm install
 npx expo start
 ```
 
-Then press `a` for Android, `i` for iOS, or `w` for web.
+Press `a` for Android, `i` for iOS, `w` for web, or scan the QR code with Expo Go. Use `npx expo start --tunnel` if your phone isn't on the same network.
+
+## Checks
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm run lint         # expo lint
+npm run verify:plan  # planner invariants: budget, variety, shopping reconciliation
+```
+
+`verify:plan` exercises the planner across 45 budget/day/meal combinations and asserts the plan fits the budget, never repeats a dish within a day when affordable, and that the shopping list total reconciles with the plan total.
+
+## Project structure
+
+```
+src/
+  app/          routes (Expo Router, file-based)
+  components/   shared UI primitives
+  context/      plan state shared across screens
+  data/         generated dish data (do not edit by hand)
+  lib/          planner, money formatting, labels
+meal-data/      CSVs + data compiler
+scripts/        verification scripts
+```
 
 ## Stack
 
 - Expo SDK 58 / React Native 0.88 / React 19
-- TypeScript (strict)
+- TypeScript (strict) with `@/*` → `src/*` alias
 - Expo Router with typed routes
+
+## Known gaps
+
+- Plan and budget are not persisted yet — a reload starts over
+- No browse/search screen over the 50 dishes, and no price editor
+- No EAS build config; not yet installed on a physical device
 
 ## License
 
