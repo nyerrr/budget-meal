@@ -25,7 +25,7 @@ export default function BudgetScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Magkano ang budget mo?</Text>
+      <Text style={styles.title}>What’s your budget?</Text>
       <View style={styles.row}>
         {BUDGETS.map((value) => (
           <Chip
@@ -48,11 +48,11 @@ export default function BudgetScreen() {
           selectTextOnFocus
           placeholder="0"
           placeholderTextColor={colors.muted}
-          accessibilityLabel="Budget sa piso"
+          accessibilityLabel="Budget in pesos"
         />
       </View>
 
-      <Text style={styles.title}>Ilang araw?</Text>
+      <Text style={styles.title}>How many days?</Text>
       <View style={styles.row}>
         {DAY_OPTIONS.map((value) => (
           <Chip
@@ -60,12 +60,12 @@ export default function BudgetScreen() {
             label={String(value)}
             active={days === value}
             onPress={() => setDays(value)}
-            accessibilityLabel={`${value} araw`}
+            accessibilityLabel={`${value} days`}
           />
         ))}
       </View>
 
-      <Text style={styles.title}>Ilang beses kakain sa isang araw?</Text>
+      <Text style={styles.title}>How many meals a day?</Text>
       <View style={styles.row}>
         {MEAL_OPTIONS.map((value) => (
           <Chip
@@ -73,37 +73,37 @@ export default function BudgetScreen() {
             label={`${value}x`}
             active={mealsPerDay === value}
             onPress={() => setMealsPerDay(value)}
-            accessibilityLabel={`${value} beses sa isang araw`}
+            accessibilityLabel={`${value} meals a day`}
           />
         ))}
       </View>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Piliin ang sangkap na meron ka na sa bahay"
+        accessibilityLabel="Choose the ingredients you already have at home"
         onPress={() => router.push('/pantry')}
         style={({ pressed }) => [styles.pantryRow, pressed && styles.pressed]}
       >
         <View style={styles.pantryText}>
-          <Text style={styles.pantryTitle}>Sangkap sa bahay</Text>
+          <Text style={styles.pantryTitle}>Pantry</Text>
           <Text style={styles.pantryMeta}>
-            {owned.length === 0 ? 'Wala pang napili' : `${owned.length} napili`}
+            {owned.length === 0 ? 'Nothing selected yet' : `${owned.length} selected`}
           </Text>
         </View>
-        <Text style={styles.link}>Piliin</Text>
+        <Text style={styles.link}>Choose</Text>
       </Pressable>
 
       <Card style={styles.summary}>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Bawat kain</Text>
+          <Text style={styles.summaryLabel}>Per meal</Text>
           <Text style={styles.summaryValue}>{peso(perMeal)}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Bawat araw</Text>
+          <Text style={styles.summaryLabel}>Per day</Text>
           <Text style={styles.summaryValue}>{peso(perDay)}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Kabuuan</Text>
+          <Text style={styles.summaryLabel}>Meals</Text>
           <Text style={styles.summaryValue}>
             {slots} {slots === 1 ? 'meal' : 'meals'}
           </Text>
@@ -113,17 +113,16 @@ export default function BudgetScreen() {
       {tooSmall ? (
         <View style={styles.warning}>
           <Text style={styles.warningText}>
-            Kulang ang {pesoShort(budget)} para sa {slots} meals. Ang pinakamura ay{' '}
-            {CHEAPEST_DISH.name} sa {peso(CHEAPEST_DISH.withRicePerServing)} bawat serving, kaya{' '}
-            {pesoShort(minimum)} ang kailangan.
+            {pesoShort(budget)} isn’t enough for {slots} meals. The cheapest is{' '}
+            {CHEAPEST_DISH.name} at {peso(CHEAPEST_DISH.withRicePerServing)} per serving, so you need{' '}
+            {pesoShort(minimum)}.
           </Text>
         </View>
       ) : null}
 
-      <Button label="Susunod" onPress={start} disabled={budget === 0} />
+      <Button label="Next" onPress={start} disabled={budget === 0} />
       <Text style={styles.footnote}>
-        Naka-base sa presyo ng 50 Pinoy ulam at 54 sangkap. Puwede mong palitan ang bawat meal
-        pagkatapos.
+        Based on prices for 50 Filipino dishes and 54 ingredients. You can swap any meal afterwards.
       </Text>
     </ScrollView>
   );

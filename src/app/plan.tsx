@@ -15,9 +15,9 @@ export default function PlanScreen() {
   if (!plan) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>Wala pang plan</Text>
-        <Text style={styles.emptyText}>Pumili muna ng budget, araw, at bilang ng kain.</Text>
-        <Button label="Bumalik sa budget" onPress={() => router.replace('/')} />
+        <Text style={styles.emptyTitle}>No plan yet</Text>
+        <Text style={styles.emptyText}>Pick your budget, days and meals first.</Text>
+        <Button label="Back to budget" onPress={() => router.replace('/')} />
       </View>
     );
   }
@@ -29,7 +29,7 @@ export default function PlanScreen() {
       <ScrollView contentContainerStyle={styles.screen}>
         <Card style={styles.summary}>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Kabuuang halaga</Text>
+            <Text style={styles.summaryLabel}>Total cost</Text>
             <Text style={styles.summaryValue}>{peso(status.total)}</Text>
           </View>
           <View style={styles.track}>
@@ -47,12 +47,12 @@ export default function PlanScreen() {
           </View>
           <Text style={[styles.remaining, status.over && styles.remainingOver]}>
             {status.over
-              ? `Sobra ng ${peso(Math.abs(status.remaining))}`
-              : `Natitira: ${peso(status.remaining)}`}
+              ? `Over by ${peso(Math.abs(status.remaining))}`
+              : `Left: ${peso(status.remaining)}`}
           </Text>
           {status.saved > 0.01 ? (
             <Text style={styles.saved}>
-              Tipid sa sangkap na meron ka na: {peso(status.saved)}
+              Saved from your pantry: {peso(status.saved)}
             </Text>
           ) : null}
         </Card>
@@ -77,7 +77,7 @@ export default function PlanScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${mealLabel(meal, plan.mealsPerDay)}: ${dish.name}, ${peso(
                       cost,
-                    )}. Pindutin para palitan.`}
+                    )}. Tap to swap.`}
                     onPress={() => setEditing({ day, meal })}
                     style={({ pressed }) => [styles.meal, pressed && styles.pressed]}
                   >
@@ -93,7 +93,7 @@ export default function PlanScreen() {
                       <Pressable
                         hitSlop={10}
                         accessibilityRole="link"
-                        accessibilityLabel={`Recipe ng ${dish.name}`}
+                        accessibilityLabel={`${dish.name} recipe`}
                         onPress={() =>
                           router.push({ pathname: '/dish/[name]', params: { name: dish.name } })
                         }
@@ -108,8 +108,8 @@ export default function PlanScreen() {
           );
         })}
 
-        <Button label="Tingnan ang shopping list" onPress={() => router.push('/shopping')} />
-        <Button label="Bagong plan" variant="secondary" onPress={() => build()} />
+        <Button label="View shopping list" onPress={() => router.push('/shopping')} />
+        <Button label="New plan" variant="secondary" onPress={() => build()} />
       </ScrollView>
 
       {editing ? (
@@ -122,16 +122,16 @@ export default function PlanScreen() {
           <View style={styles.backdrop}>
             <Pressable
               style={styles.backdropFill}
-              accessibilityLabel="Isara ang listahan"
+              accessibilityLabel="Close the list"
               onPress={() => setEditing(null)}
             />
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>
-                  Palitan ang {mealLabel(editing.meal, plan.mealsPerDay)} · {dayLabel(editing.day)}
+                  Swap {mealLabel(editing.meal, plan.mealsPerDay)} · {dayLabel(editing.day)}
                 </Text>
                 <Pressable hitSlop={10} onPress={() => setEditing(null)}>
-                  <Text style={styles.link}>Isara</Text>
+                  <Text style={styles.link}>Close</Text>
                 </Pressable>
               </View>
               <Divider />
@@ -157,7 +157,7 @@ export default function PlanScreen() {
                       <Text style={styles.optionName}>{item.dish.name}</Text>
                       <Text style={styles.meta}>
                         {duration(item.dish.cookMinutes)} · {item.dish.equipment}
-                        {item.isCurrent ? ' · kasalukuyan' : ''}
+                        {item.isCurrent ? ' · current' : ''}
                       </Text>
                     </View>
                     <View style={styles.optionRight}>

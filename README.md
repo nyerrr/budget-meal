@@ -17,7 +17,7 @@ Eating on a tight budget usually means guessing at the palengke. This app keeps 
 | Route | Screen | What it does |
 | --- | --- | --- |
 | `src/app/index.tsx` | Budget | Pick budget, days, and meals per day; shows the per-meal allowance |
-| `src/app/pantry.tsx` | Sangkap sa bahay | Tick the ingredients you already have at home |
+| `src/app/pantry.tsx` | Pantry | Tick the ingredients you already have at home |
 | `src/app/plan.tsx` | Meal plan | Auto-generated plan; tap any slot to swap that dish |
 | `src/app/shopping.tsx` | Shopping list | What to buy vs what you already have, with totals against budget |
 | `src/app/dish/[name].tsx` | Dish detail | Cook time, equipment, ingredients, and cost breakdown |
@@ -29,9 +29,11 @@ How the plan is built: each slot spends `remaining budget / remaining slots`, so
 The pantry step asks which ingredients are already in the house. Picking them has two effects:
 
 1. **The plan gets cheaper.** Owned ingredients are not charged, so the same budget can afford better dishes (the plan screen shows the savings).
-2. **The shopping list splits.** "Bibilhin" lists only what's missing; "Meron ka na" lists what the pantry covers, struck through.
+2. **The shopping list splits.** "To buy" lists only what's missing; "Already at home" lists what the pantry covers, struck through.
 
-Rice is included — tick `Bigas` and the per-serving rice cost disappears too.
+Rice is included — tick `Rice` and the per-serving rice cost disappears too.
+
+All UI copy is in English; Filipino dish and ingredient names are kept as-is.
 
 ## Data
 

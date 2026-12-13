@@ -12,9 +12,9 @@ export default function ShoppingScreen() {
   if (!plan) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>Wala pang listahan</Text>
-        <Text style={styles.emptyText}>Gumawa muna ng meal plan bago tingnan ang pamilihin.</Text>
-        <Button label="Bumalik sa budget" onPress={() => router.replace('/')} />
+        <Text style={styles.emptyTitle}>No list yet</Text>
+        <Text style={styles.emptyText}>Build a meal plan first to see what to buy.</Text>
+        <Button label="Back to budget" onPress={() => router.replace('/')} />
       </View>
     );
   }
@@ -27,31 +27,32 @@ export default function ShoppingScreen() {
     <ScrollView contentContainerStyle={styles.screen}>
       <Card style={styles.summary}>
         <Text style={styles.summaryTitle}>
-          {list.meals} {list.meals === 1 ? 'meal' : 'meals'} sa {plan.days} araw
+          {list.meals} {list.meals === 1 ? 'meal' : 'meals'} over {plan.days}{' '}
+          {plan.days === 1 ? 'day' : 'days'}
         </Text>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Bibilhin</Text>
+          <Text style={styles.summaryLabel}>To buy</Text>
           <Text style={styles.summaryValue}>{peso(list.toBuyTotal)}</Text>
         </View>
         {list.savedTotal > 0.01 ? (
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Meron ka na (tipid)</Text>
+            <Text style={styles.summaryLabel}>Already have (saved)</Text>
             <Text style={styles.savedValue}>−{peso(list.savedTotal)}</Text>
           </View>
         ) : null}
         <Divider />
         <View style={styles.summaryRow}>
-          <Text style={styles.totalLabel}>Kung bibilhin lahat</Text>
+          <Text style={styles.totalLabel}>If you bought everything</Text>
           <Text style={styles.totalValue}>{peso(list.fullTotal)}</Text>
         </View>
         <Text style={[styles.budgetLine, over && styles.budgetOver]}>
           {over
-            ? `Sobra ng ${peso(Math.abs(remainder))} sa budget`
-            : `Pasok sa budget: ${peso(budget)}, natitira ${peso(remainder)}`}
+            ? `Over budget by ${peso(Math.abs(remainder))}`
+            : `Within budget: ${peso(budget)}, ${peso(remainder)} left`}
         </Text>
       </Card>
 
-      <Text style={styles.sectionTitle}>Bibilhin</Text>
+      <Text style={styles.sectionTitle}>To buy</Text>
       <Card style={styles.itemsCard}>
         {list.toBuy.map((item, index) => (
           <ItemRow
@@ -63,7 +64,7 @@ export default function ShoppingScreen() {
         {list.riceOwned ? null : (
           <ItemRow
             item={{
-              name: 'bigas',
+              name: 'rice',
               unit: 'g',
               qty: list.riceGrams,
               cost: list.riceCost,
@@ -73,13 +74,13 @@ export default function ShoppingScreen() {
           />
         )}
         {list.toBuy.length === 0 ? (
-          <Text style={styles.emptyRow}>Wala nang bibilhin — sagana ang pantry mo.</Text>
+          <Text style={styles.emptyRow}>Nothing left to buy — your pantry covers it all.</Text>
         ) : null}
       </Card>
 
       {list.owned.length > 0 || list.riceOwned ? (
         <>
-          <Text style={styles.sectionTitle}>Meron ka na</Text>
+          <Text style={styles.sectionTitle}>Already at home</Text>
           <Card style={styles.ownedCard}>
             {list.owned.map((item, index) => (
               <ItemRow
@@ -92,7 +93,7 @@ export default function ShoppingScreen() {
             {list.riceOwned ? (
               <ItemRow
                 item={{
-                  name: 'bigas',
+                  name: 'rice',
                   unit: 'g',
                   qty: list.riceGrams,
                   cost: list.riceCost,
@@ -107,17 +108,17 @@ export default function ShoppingScreen() {
       ) : null}
 
       <Text style={styles.footnote}>
-        Presyo kada kilo, bundle, o lata. Bigas lang ang hindi kasama sa recipe ng ulam —{' '}
-        {peso(RICE_PRICE_PER_GRAM * 1000)} kada kilo ang basehan. Hindi kasama ang gas, kuryente, at
-        rekado.
+        Prices are per kilo, bundle, or can. Rice is the only thing most ulam recipes don’t list —{' '}
+        {peso(RICE_PRICE_PER_GRAM * 1000)} per kilo is the basis here. Gas, electricity, and
+        seasonings are not included.
       </Text>
 
       <Button
-        label="I-edit ang sangkap sa bahay"
+        label="Edit pantry"
         variant="secondary"
         onPress={() => router.push('/pantry')}
       />
-      <Button label="Balik sa plan" variant="secondary" onPress={() => router.back()} />
+      <Button label="Back to plan" variant="secondary" onPress={() => router.back()} />
     </ScrollView>
   );
 }

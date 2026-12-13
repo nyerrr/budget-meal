@@ -22,6 +22,18 @@ const QUICK_PICKS = [
   'tomato',
 ];
 
+/** English display names for the CSV category keys. */
+const CATEGORY_LABELS: Record<string, string> = {
+  Rekado: 'Seasonings',
+  Bigas: 'Rice',
+  Gulay: 'Vegetables',
+  Karne: 'Meat',
+  Isda: 'Fish',
+  Canned: 'Canned goods',
+  'Dry goods': 'Dry goods',
+  'Iba pa': 'Other',
+};
+
 function titleCase(value: string): string {
   return value.replace(/\b\w/g, (char) => char.toUpperCase());
 }
@@ -51,24 +63,24 @@ export default function PantryScreen() {
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
         <Text style={styles.intro}>
-          Piliin ang mga sangkap na meron ka na sa bahay para hindi mo na bilhin ulit. Mababawasan
-          ang gastos ng plan.
+          Tick the ingredients you already have at home so you don’t pay for them twice. The plan
+          costs less as a result.
         </Text>
 
         <TextInput
           style={styles.search}
           value={query}
           onChangeText={setQuery}
-          placeholder="Hanapin ang sangkap"
+          placeholder="Search ingredients"
           placeholderTextColor={colors.muted}
           autoCorrect={false}
-          accessibilityLabel="Hanapin ang sangkap"
+          accessibilityLabel="Search ingredients"
         />
 
         {results ? (
           <Card style={styles.groupCard}>
             {results.length === 0 ? (
-              <Text style={styles.emptyResult}>Walang tumugma sa “{query}”.</Text>
+              <Text style={styles.emptyResult}>No match for “{query}”.</Text>
             ) : (
               results.map((item, index) => (
                 <Row
@@ -83,7 +95,7 @@ export default function PantryScreen() {
           </Card>
         ) : (
           <>
-            <Text style={styles.sectionTitle}>Karaniwang nasa bahay</Text>
+            <Text style={styles.sectionTitle}>Common in the kitchen</Text>
             <View style={styles.quickRow}>
               {QUICK_PICKS.map((name) => (
                 <QuickPick
@@ -97,7 +109,7 @@ export default function PantryScreen() {
 
             {INGREDIENTS_BY_CATEGORY.map((group) => (
               <View key={group.category} style={styles.group}>
-                <Text style={styles.sectionTitle}>{group.category}</Text>
+                <Text style={styles.sectionTitle}>{CATEGORY_LABELS[group.category] ?? group.category}</Text>
                 <Card style={styles.groupCard}>
                   {group.items.map((item, index) => (
                     <Row
@@ -116,7 +128,7 @@ export default function PantryScreen() {
 
         {owned.length > 0 ? (
           <Pressable onPress={clearOwned} accessibilityRole="button" style={styles.clear}>
-            <Text style={styles.clearText}>Alisin lahat ({owned.length})</Text>
+            <Text style={styles.clearText}>Clear all ({owned.length})</Text>
           </Pressable>
         ) : null}
       </ScrollView>
@@ -124,11 +136,11 @@ export default function PantryScreen() {
       <View style={styles.footer}>
         <Text style={styles.footerText}>
           {owned.length === 0
-            ? 'Wala pang napiling sangkap'
-            : `${owned.length} sangkap ang meron ka na`}
-          {savings > 0.01 ? ` · tipid ${peso(savings)}` : ''}
+            ? 'Nothing selected yet'
+            : `${owned.length} ${owned.length === 1 ? 'ingredient' : 'ingredients'} already at home`}
+          {savings > 0.01 ? ` · saves ${peso(savings)}` : ''}
         </Text>
-        <Button label={plan ? 'Balik sa listahan' : 'Gumawa ng plan'} onPress={primaryAction} />
+        <Button label={plan ? 'Back to the list' : 'Build my plan'} onPress={primaryAction} />
       </View>
     </View>
   );
@@ -149,7 +161,7 @@ function Row({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: owned }}
-      accessibilityLabel={`${item.name}, ${peso(item.price)} bawat ${item.soldAs}`}
+      accessibilityLabel={`${item.name}, ${peso(item.price)} per ${item.soldAs}`}
       onPress={onToggle}
       style={({ pressed }) => [
         styles.row,

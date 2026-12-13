@@ -1,4 +1,4 @@
-const THREE_MEALS = ['Almusal', 'Tanghalian', 'Hapunan'];
+const THREE_MEALS = ['Breakfast', 'Lunch', 'Dinner'];
 
 /** Names the meal when the day has the familiar three; numbers it otherwise. */
 export function mealLabel(meal: number, mealsPerDay: number): string {

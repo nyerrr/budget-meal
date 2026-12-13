@@ -18,8 +18,8 @@ export default function DishScreen() {
     return (
       <View style={styles.empty}>
         <Stack.Screen options={{ title: 'Dish' }} />
-        <Text style={styles.emptyTitle}>Hindi mahanap</Text>
-        <Text style={styles.emptyText}>Wala sa listahan ang “{name}”.</Text>
+        <Text style={styles.emptyTitle}>Not found</Text>
+        <Text style={styles.emptyText}>“{name}” isn’t in the list.</Text>
       </View>
     );
   }
@@ -36,27 +36,27 @@ export default function DishScreen() {
         <Text style={styles.dishName}>{dish.name}</Text>
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Lutuin</Text>
+            <Text style={styles.metaLabel}>Cook</Text>
             <Text style={styles.metaValue}>{duration(dish.cookMinutes)}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Kagamitan</Text>
+            <Text style={styles.metaLabel}>Equipment</Text>
             <Text style={styles.metaValue}>{dish.equipment}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Serving</Text>
+            <Text style={styles.metaLabel}>Servings</Text>
             <Text style={styles.metaValue}>{dish.servings}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Bigas</Text>
+            <Text style={styles.metaLabel}>Rice</Text>
             <Text style={styles.metaValue}>
-              {dish.ricePerServing > 0 ? `${dish.ricePerServing} g` : 'wala'}
+              {dish.ricePerServing > 0 ? `${dish.ricePerServing} g` : 'none'}
             </Text>
           </View>
         </View>
       </Card>
 
-      <Text style={styles.sectionTitle}>Sangkap</Text>
+      <Text style={styles.sectionTitle}>Ingredients</Text>
       <Card style={styles.ingredientsCard}>
         {dish.ingredients.map((ingredient, index) => {
           const owned = ownedSet.has(ingredient.name);
@@ -68,7 +68,7 @@ export default function DishScreen() {
               <View style={styles.itemText}>
                 <Text style={[styles.itemName, owned && styles.ownedText]}>
                   {ingredient.name}
-                  {owned ? ' · meron ka na' : ''}
+                  {owned ? ' · already have' : ''}
                 </Text>
                 <Text style={styles.itemQty}>
                   {ingredient.qty} {ingredient.unit}
@@ -84,33 +84,32 @@ export default function DishScreen() {
 
       <Card style={styles.costCard}>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Buong recipe ({dish.servings} serving)</Text>
+          <Text style={styles.summaryLabel}>Full recipe ({dish.servings} servings)</Text>
           <Text style={styles.summaryValue}>{peso(dish.dishCost)}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Bawat serving</Text>
+          <Text style={styles.summaryLabel}>Per serving</Text>
           <Text style={styles.summaryValue}>{peso(dish.costPerServing)}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Bigas kada serving</Text>
+          <Text style={styles.summaryLabel}>Rice per serving</Text>
           <Text style={styles.summaryValue}>{peso(riceCost)}</Text>
         </View>
         {saved > 0.01 ? (
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Tipid sa sangkap na meron ka</Text>
+            <Text style={styles.summaryLabel}>Saved from your pantry</Text>
             <Text style={styles.savedValue}>−{peso(saved)}</Text>
           </View>
         ) : null}
         <Divider />
         <View style={styles.summaryRow}>
-          <Text style={styles.totalLabel}>Bawat serving, may kanin</Text>
+          <Text style={styles.totalLabel}>Per serving, with rice</Text>
           <Text style={styles.totalValue}>{peso(effective)}</Text>
         </View>
       </Card>
 
       <Text style={styles.footnote}>
-        Presyo base sa palengke estimates sa meal-data. I-edit ang CSV at patakbuhin ang
-        build-data.mjs para i-update.
+        Prices are market estimates in meal-data. Edit the CSV and run build-data.mjs to update them.
       </Text>
     </ScrollView>
   );
