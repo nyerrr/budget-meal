@@ -1,0 +1,268 @@
+dish,ingredient,qty,unit,cost
+Ginisang monggo,monggo,100,g,14.00
+Ginisang monggo,garlic,10,g,1.80
+Ginisang monggo,onion,50,g,7.00
+Ginisang monggo,tomato,80,g,8.00
+Ginisang monggo,malunggay,50,g,7.50
+Ginisang monggo,cooking oil,15,ml,2.10
+Ginisang monggo,salt,5,g,0.20
+Tortang talong,egg,2,pc,18.00
+Tortang talong,talong,250,g,20.00
+Tortang talong,cooking oil,30,ml,4.20
+Tortang talong,salt,3,g,0.12
+Sardinas with misua,sardines,155,g,25.00
+Sardinas with misua,misua,80,g,15.00
+Sardinas with misua,garlic,5,g,0.90
+Sardinas with misua,onion,40,g,5.60
+Sardinas with misua,cooking oil,10,ml,1.40
+Ginisang pechay,pechay,250,g,25.00
+Ginisang pechay,garlic,10,g,1.80
+Ginisang pechay,onion,40,g,5.60
+Ginisang pechay,tomato,60,g,6.00
+Ginisang pechay,cooking oil,15,ml,2.10
+Ginisang pechay,salt,3,g,0.12
+Adobong itlog,egg,4,pc,36.00
+Adobong itlog,soy sauce,30,ml,2.25
+Adobong itlog,vinegar,30,ml,1.80
+Adobong itlog,garlic,10,g,1.80
+Adobong itlog,onion,30,g,4.20
+Adobong itlog,cooking oil,10,ml,1.40
+Adobong itlog,sugar,5,g,0.44
+Ginisang sayote,sayote,400,g,20.00
+Ginisang sayote,garlic,10,g,1.80
+Ginisang sayote,onion,40,g,5.60
+Ginisang sayote,tomato,60,g,6.00
+Ginisang sayote,cooking oil,15,ml,2.10
+Ginisang sayote,salt,3,g,0.12
+Tortang giniling,egg,3,pc,27.00
+Tortang giniling,ground pork,100,g,38.00
+Tortang giniling,onion,40,g,5.60
+Tortang giniling,garlic,5,g,0.90
+Tortang giniling,cooking oil,30,ml,4.20
+Tortang giniling,salt,3,g,0.12
+Adobong kangkong,kangkong,250,g,15.00
+Adobong kangkong,soy sauce,30,ml,2.25
+Adobong kangkong,vinegar,15,ml,0.90
+Adobong kangkong,garlic,10,g,1.80
+Adobong kangkong,cooking oil,15,ml,2.10
+Champorado,rice,100,g,5.00
+Champorado,cocoa tablea,40,g,36.00
+Champorado,sugar,40,g,3.52
+Sinangag with egg,rice,160,g,8.00
+Sinangag with egg,egg,2,pc,18.00
+Sinangag with egg,garlic,15,g,2.70
+Sinangag with egg,cooking oil,20,ml,2.80
+Sinangag with egg,salt,3,g,0.12
+Adobong manok,chicken,300,g,60.00
+Adobong manok,soy sauce,45,ml,3.38
+Adobong manok,vinegar,45,ml,2.70
+Adobong manok,garlic,15,g,2.70
+Adobong manok,cooking oil,15,ml,2.10
+Tinolang manok,chicken,300,g,60.00
+Tinolang manok,sayote,250,g,12.50
+Tinolang manok,ginger,15,g,3.00
+Tinolang manok,onion,40,g,5.60
+Tinolang manok,garlic,5,g,0.90
+Tinolang manok,malunggay,40,g,6.00
+Tinolang manok,cooking oil,10,ml,1.40
+Tinolang manok,salt,5,g,0.20
+Sinigang na baboy,pork,250,g,85.00
+Sinigang na baboy,sinigang mix,20,g,14.00
+Sinigang na baboy,kangkong,125,g,7.50
+Sinigang na baboy,labanos,100,g,7.00
+Sinigang na baboy,tomato,80,g,8.00
+Sinigang na baboy,onion,40,g,5.60
+Sinigang na baboy,okra,60,g,6.00
+Pork adobo,pork,250,g,85.00
+Pork adobo,soy sauce,45,ml,3.38
+Pork adobo,vinegar,45,ml,2.70
+Pork adobo,garlic,15,g,2.70
+Pork adobo,cooking oil,10,ml,1.40
+Ginataang kalabasa at sitaw,kalabasa,300,g,15.00
+Ginataang kalabasa at sitaw,sitaw,125,g,15.00
+Ginataang kalabasa at sitaw,coconut milk,200,ml,40.00
+Ginataang kalabasa at sitaw,garlic,10,g,1.80
+Ginataang kalabasa at sitaw,onion,40,g,5.60
+Ginataang kalabasa at sitaw,salt,5,g,0.20
+Ginataang kalabasa at sitaw,cooking oil,10,ml,1.40
+Pinakbet,kalabasa,150,g,7.50
+Pinakbet,sitaw,100,g,12.00
+Pinakbet,talong,120,g,9.60
+Pinakbet,ampalaya,80,g,9.60
+Pinakbet,okra,60,g,6.00
+Pinakbet,tomato,60,g,6.00
+Pinakbet,onion,40,g,5.60
+Pinakbet,garlic,10,g,1.80
+Pinakbet,bagoong,30,g,7.50
+Pinakbet,cooking oil,15,ml,2.10
+Ginisang ampalaya with egg,ampalaya,250,g,30.00
+Ginisang ampalaya with egg,egg,2,pc,18.00
+Ginisang ampalaya with egg,tomato,60,g,6.00
+Ginisang ampalaya with egg,onion,40,g,5.60
+Ginisang ampalaya with egg,garlic,10,g,1.80
+Ginisang ampalaya with egg,cooking oil,15,ml,2.10
+Ginisang ampalaya with egg,salt,3,g,0.12
+Ginisang repolyo,repolyo,300,g,27.00
+Ginisang repolyo,carrot,60,g,7.20
+Ginisang repolyo,garlic,10,g,1.80
+Ginisang repolyo,onion,40,g,5.60
+Ginisang repolyo,cooking oil,15,ml,2.10
+Ginisang repolyo,salt,4,g,0.16
+Ginisang togue with tofu,togue,250,g,15.00
+Ginisang togue with tofu,tofu,200,g,15.00
+Ginisang togue with tofu,garlic,10,g,1.80
+Ginisang togue with tofu,onion,40,g,5.60
+Ginisang togue with tofu,soy sauce,15,ml,1.12
+Ginisang togue with tofu,cooking oil,20,ml,2.80
+Tokwa adobo,tofu,400,g,30.00
+Tokwa adobo,soy sauce,30,ml,2.25
+Tokwa adobo,vinegar,30,ml,1.80
+Tokwa adobo,garlic,10,g,1.80
+Tokwa adobo,sugar,10,g,0.88
+Tokwa adobo,cooking oil,30,ml,4.20
+Ginisang upo,upo,400,g,16.00
+Ginisang upo,garlic,10,g,1.80
+Ginisang upo,onion,40,g,5.60
+Ginisang upo,tomato,60,g,6.00
+Ginisang upo,cooking oil,15,ml,2.10
+Ginisang upo,salt,4,g,0.16
+Ginisang sitaw,sitaw,250,g,30.00
+Ginisang sitaw,garlic,10,g,1.80
+Ginisang sitaw,onion,40,g,5.60
+Ginisang sitaw,soy sauce,15,ml,1.12
+Ginisang sitaw,cooking oil,15,ml,2.10
+Adobong sitaw,sitaw,250,g,30.00
+Adobong sitaw,soy sauce,30,ml,2.25
+Adobong sitaw,vinegar,20,ml,1.20
+Adobong sitaw,garlic,10,g,1.80
+Adobong sitaw,cooking oil,15,ml,2.10
+Ginisang okra,okra,250,g,25.00
+Ginisang okra,tomato,80,g,8.00
+Ginisang okra,onion,40,g,5.60
+Ginisang okra,garlic,10,g,1.80
+Ginisang okra,cooking oil,15,ml,2.10
+Ginisang okra,salt,3,g,0.12
+Ginataang puso ng saging,banana heart,300,g,25.00
+Ginataang puso ng saging,coconut milk,200,ml,40.00
+Ginataang puso ng saging,garlic,10,g,1.80
+Ginataang puso ng saging,onion,40,g,5.60
+Ginataang puso ng saging,vinegar,15,ml,0.90
+Ginataang puso ng saging,salt,5,g,0.20
+Ginataang puso ng saging,cooking oil,10,ml,1.40
+Pritong galunggong,galunggong,250,g,60.00
+Pritong galunggong,cooking oil,45,ml,6.30
+Pritong galunggong,salt,5,g,0.20
+Sinigang na galunggong,galunggong,250,g,60.00
+Sinigang na galunggong,sinigang mix,20,g,14.00
+Sinigang na galunggong,kangkong,125,g,7.50
+Sinigang na galunggong,tomato,80,g,8.00
+Sinigang na galunggong,onion,40,g,5.60
+Pritong tilapia,tilapia,300,g,45.00
+Pritong tilapia,cooking oil,45,ml,6.30
+Pritong tilapia,salt,5,g,0.20
+Paksiw na isda,galunggong,250,g,60.00
+Paksiw na isda,vinegar,60,ml,3.60
+Paksiw na isda,ginger,10,g,2.00
+Paksiw na isda,garlic,10,g,1.80
+Paksiw na isda,talong,100,g,8.00
+Paksiw na isda,salt,5,g,0.20
+Tuyo with kamatis,tuyo,50,g,20.00
+Tuyo with kamatis,tomato,100,g,10.00
+Tuyo with kamatis,cooking oil,15,ml,2.10
+Tinapa with kamatis,tinapa,100,g,30.00
+Tinapa with kamatis,tomato,100,g,10.00
+Tinapa with kamatis,onion,30,g,4.20
+Ginisang sardinas with pechay,sardines,155,g,25.00
+Ginisang sardinas with pechay,pechay,150,g,15.00
+Ginisang sardinas with pechay,garlic,10,g,1.80
+Ginisang sardinas with pechay,onion,40,g,5.60
+Ginisang sardinas with pechay,cooking oil,10,ml,1.40
+Ginisang sardinas with upo,sardines,155,g,25.00
+Ginisang sardinas with upo,upo,300,g,12.00
+Ginisang sardinas with upo,garlic,10,g,1.80
+Ginisang sardinas with upo,onion,40,g,5.60
+Ginisang sardinas with upo,cooking oil,10,ml,1.40
+Sardinas omelette,sardines,155,g,25.00
+Sardinas omelette,egg,2,pc,18.00
+Sardinas omelette,onion,40,g,5.60
+Sardinas omelette,cooking oil,20,ml,2.80
+Tuna omelette,tuna,155,g,35.00
+Tuna omelette,egg,2,pc,18.00
+Tuna omelette,onion,40,g,5.60
+Tuna omelette,cooking oil,20,ml,2.80
+Ginisang tuna with repolyo,tuna,155,g,35.00
+Ginisang tuna with repolyo,repolyo,200,g,18.00
+Ginisang tuna with repolyo,garlic,10,g,1.80
+Ginisang tuna with repolyo,onion,40,g,5.60
+Ginisang tuna with repolyo,cooking oil,10,ml,1.40
+Corned beef with patatas,corned beef,150,g,40.00
+Corned beef with patatas,potato,200,g,26.00
+Corned beef with patatas,onion,50,g,7.00
+Corned beef with patatas,garlic,5,g,0.90
+Corned beef with patatas,cooking oil,15,ml,2.10
+Scrambled egg with kamatis,egg,3,pc,27.00
+Scrambled egg with kamatis,tomato,120,g,12.00
+Scrambled egg with kamatis,onion,30,g,4.20
+Scrambled egg with kamatis,cooking oil,15,ml,2.10
+Scrambled egg with kamatis,salt,3,g,0.12
+Hotdog and egg,hotdog,125,g,27.50
+Hotdog and egg,egg,2,pc,18.00
+Hotdog and egg,cooking oil,20,ml,2.80
+Pork giniling with patatas,ground pork,150,g,57.00
+Pork giniling with patatas,potato,150,g,19.50
+Pork giniling with patatas,carrot,60,g,7.20
+Pork giniling with patatas,tomato sauce,100,g,11.00
+Pork giniling with patatas,garlic,10,g,1.80
+Pork giniling with patatas,onion,40,g,5.60
+Pork giniling with patatas,cooking oil,10,ml,1.40
+Chicken afritada,chicken,300,g,60.00
+Chicken afritada,potato,150,g,19.50
+Chicken afritada,carrot,80,g,9.60
+Chicken afritada,tomato sauce,200,g,22.00
+Chicken afritada,garlic,10,g,1.80
+Chicken afritada,onion,40,g,5.60
+Chicken afritada,cooking oil,15,ml,2.10
+Ginisang sotanghon,sotanghon,100,g,30.00
+Ginisang sotanghon,egg,2,pc,18.00
+Ginisang sotanghon,repolyo,100,g,9.00
+Ginisang sotanghon,carrot,50,g,6.00
+Ginisang sotanghon,garlic,10,g,1.80
+Ginisang sotanghon,onion,40,g,5.60
+Ginisang sotanghon,cooking oil,15,ml,2.10
+Ginisang sotanghon,soy sauce,15,ml,1.12
+Pancit canton guisado,pancit canton noodles,200,g,36.00
+Pancit canton guisado,repolyo,150,g,13.50
+Pancit canton guisado,carrot,60,g,7.20
+Pancit canton guisado,chicken,100,g,20.00
+Pancit canton guisado,garlic,10,g,1.80
+Pancit canton guisado,onion,40,g,5.60
+Pancit canton guisado,soy sauce,30,ml,2.25
+Pancit canton guisado,oyster sauce,30,ml,8.00
+Pancit canton guisado,cooking oil,15,ml,2.10
+Instant noodles with egg and pechay,instant noodles,120,g,20.00
+Instant noodles with egg and pechay,egg,2,pc,18.00
+Instant noodles with egg and pechay,pechay,100,g,10.00
+Lugaw with egg,rice,100,g,5.00
+Lugaw with egg,egg,2,pc,18.00
+Lugaw with egg,ginger,15,g,3.00
+Lugaw with egg,garlic,10,g,1.80
+Lugaw with egg,salt,5,g,0.20
+Lugaw with egg,cooking oil,10,ml,1.40
+Arroz caldo,rice,100,g,5.00
+Arroz caldo,chicken,200,g,40.00
+Arroz caldo,ginger,20,g,4.00
+Arroz caldo,garlic,10,g,1.80
+Arroz caldo,onion,30,g,4.20
+Arroz caldo,salt,5,g,0.20
+Arroz caldo,cooking oil,10,ml,1.40
+Nilagang saba,saba banana,6,pc,36.00
+Nilagang kamote,kamote,500,g,30.00
+Itlog sandwich (pandesal),pandesal,6,pc,24.00
+Itlog sandwich (pandesal),egg,2,pc,18.00
+Itlog sandwich (pandesal),cooking oil,10,ml,1.40
+Itlog sandwich (pandesal),salt,2,g,0.08
+Ginataang bilo-bilo at saba,glutinous rice,100,g,8.00
+Ginataang bilo-bilo at saba,saba banana,2,pc,12.00
+Ginataang bilo-bilo at saba,kamote,150,g,9.00
+Ginataang bilo-bilo at saba,coconut milk,200,ml,40.00
+Ginataang bilo-bilo at saba,sugar,50,g,4.40
