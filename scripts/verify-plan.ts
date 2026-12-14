@@ -1,8 +1,10 @@
 import { DISHES, DISH_BY_NAME } from '@/data/dishes';
 import {
+  ALL_EQUIPMENT,
   CHEAPEST_DISH,
   EMPTY_PANTRY,
   budgetStatus,
+  cheapestDishFor,
   generatePlan,
   planTotal,
   replaceSlot,
@@ -194,6 +196,25 @@ check(
   planTotal(tight) <= tightFloor + 0.01,
   `total=${planTotal(tight)} floor=${tightFloor}`,
 );
+
+// Equipment filter: only dishes you can cook are planned and offered.
+for (const equipment of [new Set(['pot']), new Set(['pan'])]) {
+  const plan = generatePlan({ budget: 1000, days: 7, mealsPerDay: 3, people: 1, equipment }, 11);
+  const names = plan.grid.flat();
+  check(
+    `equipment ${[...equipment][0]} respected`,
+    names.every((name) => equipment.has(DISH_BY_NAME[name].equipment)),
+    names.filter((name) => !equipment.has(DISH_BY_NAME[name].equipment)).join(', '),
+  );
+  const options = swapOptions(plan, 0, 0, EMPTY_PANTRY, equipment);
+  check(
+    `equipment ${[...equipment][0]} swap filtered`,
+    options.every((option) => equipment.has(option.dish.equipment)),
+  );
+}
+const potOnlyCheapest = cheapestDishFor(new Set(['pot']));
+check('cheapest pot is pot', potOnlyCheapest.equipment === 'pot', potOnlyCheapest.name);
+check('all equipment includes pot+pan', ALL_EQUIPMENT.has('pot') && ALL_EQUIPMENT.has('pan'));
 
 // Determinism: same seed must produce the same plan.
 const a = generatePlan({ budget: 1000, days: 7, mealsPerDay: 3 }, 42);

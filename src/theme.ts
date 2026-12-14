@@ -1,12 +1,12 @@
 export const colors = {
-  brand: '#15803d',
-  brandDark: '#166534',
-  brandSoft: '#f0fdf4',
-  text: '#1f2933',
-  muted: '#7b8794',
-  border: '#e4e7eb',
-  bg: '#ffffff',
-  card: '#f8fafc',
+  brand: '#347653',
+  brandDark: '#214B36',
+  brandSoft: '#EAF3EC',
+  text: '#202A23',
+  muted: '#778078',
+  border: '#E6E9E2',
+  bg: '#FBFAF6',
+  card: '#F3F2EC',
   danger: '#b91c1c',
   dangerSoft: '#fef2f2',
   warning: '#b45309',
@@ -22,9 +22,9 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 18,
+  sm: 12,
+  md: 18,
+  lg: 24,
 } as const;
 
 export const tap = { minHeight: 44 } as const;

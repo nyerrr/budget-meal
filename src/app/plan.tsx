@@ -9,7 +9,7 @@ import { budgetStatus, dishOf, slotCost, swapOptions } from '@/lib/plan';
 import { colors, radius, spacing, tap } from '@/theme';
 
 export default function PlanScreen() {
-  const { plan, budget, ownedSet, build, swap } = usePlan();
+  const { plan, budget, ownedSet, equipmentSet, build, swap } = usePlan();
   const [editing, setEditing] = useState<{ day: number; meal: number } | null>(null);
 
   if (!plan) {
@@ -140,7 +140,7 @@ export default function PlanScreen() {
               </View>
               <Divider />
               <FlatList
-                data={swapOptions(plan, editing.day, editing.meal, ownedSet)}
+                data={swapOptions(plan, editing.day, editing.meal, ownedSet, equipmentSet)}
                 keyExtractor={(item) => item.dish.name}
                 initialNumToRender={12}
                 renderItem={({ item }) => (

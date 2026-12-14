@@ -17,7 +17,7 @@ export default function DaysScreen() {
       title="How many days are you planning for?"
       hint={`For ${people} ${people === 1 ? 'person' : 'people'}, your ${peso(budget)} budget is about ${peso(budget / days)} per day.`}
       actionLabel="Next"
-      onAction={() => router.push('/meals')}
+      onAction={() => router.push('/equipment')}
     >
       <View style={styles.row}>
         {DAY_OPTIONS.map((value) => (

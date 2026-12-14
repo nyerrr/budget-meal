@@ -6,19 +6,21 @@ import { colors } from '@/theme';
 export default function RootLayout() {
   return (
     <PlanProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.brand },
-          headerTintColor: '#ffffff',
+          headerStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.text,
           headerTitleStyle: { fontWeight: '700' },
           headerBackButtonDisplayMode: 'minimal',
-          contentStyle: { backgroundColor: colors.card },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.bg },
         }}
       >
         <Stack.Screen name="index" options={{ title: 'Budget' }} />
         <Stack.Screen name="people" options={{ title: 'People' }} />
         <Stack.Screen name="days" options={{ title: 'Days' }} />
+        <Stack.Screen name="equipment" options={{ title: 'Equipment' }} />
         <Stack.Screen name="meals" options={{ title: 'Meals a day' }} />
         <Stack.Screen name="pantry" options={{ title: 'Pantry' }} />
         <Stack.Screen name="plan" options={{ title: 'Meal plan' }} />

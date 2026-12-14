@@ -9,6 +9,8 @@ export type PlanInput = {
   people?: number;
   /** Ingredients the user already has; their cost is not charged to the plan. */
   pantry?: Pantry;
+  /** Equipment the user owns. Dishes requiring other equipment are excluded. */
+  equipment?: Equipment;
 };
 
 /**
@@ -28,6 +30,18 @@ export type Plan = {
 export type Pantry = ReadonlySet<string>;
 
 export const EMPTY_PANTRY: Pantry = new Set<string>();
+
+/** Equipment names the user has available (e.g. "pot", "pan"). */
+export type Equipment = ReadonlySet<string>;
+
+/** All equipment types present in the dish data. */
+export const ALL_EQUIPMENT: Equipment = new Set(
+  [...new Set(DISHES.map((dish) => dish.equipment))].sort(),
+);
+
+export function hasEquipment(dish: Dish, equipment: Equipment): boolean {
+  return equipment.has(dish.equipment);
+}
 
 export const MIN_DAYS = 1;
 export const MAX_DAYS = 7;
@@ -67,6 +81,14 @@ export const CHEAPEST_DISH = DISHES.reduce((cheapest, dish) =>
   servingCost(dish) < servingCost(cheapest) ? dish : cheapest,
 );
 
+export function cheapestDishFor(equipment: Equipment = ALL_EQUIPMENT): Dish {
+  const allowed = DISHES.filter((dish) => hasEquipment(dish, equipment));
+  const pool = allowed.length > 0 ? allowed : DISHES;
+  return pool.reduce((cheapest, dish) =>
+    servingCost(dish) < servingCost(cheapest) ? dish : cheapest,
+  );
+}
+
 /** Small deterministic PRNG so a plan can be reproduced from its seed. */
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -91,6 +113,7 @@ export function normalizeInput(input: PlanInput): PlanInput {
     mealsPerDay: clampInt(input.mealsPerDay, MIN_MEALS, MAX_MEALS, 3),
     people: clampInt(input.people ?? 1, MIN_PEOPLE, MAX_PEOPLE, 1),
     pantry: input.pantry ?? EMPTY_PANTRY,
+    equipment: input.equipment ?? ALL_EQUIPMENT,
   };
 }
 
@@ -108,10 +131,19 @@ function pickDish(options: Dish[], target: number, cost: (dish: Dish) => number,
 }
 
 export function generatePlan(input: PlanInput, seed = Math.floor(Math.random() * 2 ** 31)): Plan {
-  const { budget, days, mealsPerDay, people = 1, pantry = EMPTY_PANTRY } = normalizeInput(input);
+  const {
+    budget,
+    days,
+    mealsPerDay,
+    people = 1,
+    pantry = EMPTY_PANTRY,
+    equipment = ALL_EQUIPMENT,
+  } = normalizeInput(input);
   const rnd = mulberry32(seed);
   const cost = (dish: Dish) => round2(servingCost(dish, pantry) * people);
-  const cheapest = DISHES.reduce((best, dish) => (cost(dish) < cost(best) ? dish : best));
+  const allowed = DISHES.filter((dish) => hasEquipment(dish, equipment));
+  const poolBase = allowed.length > 0 ? allowed : DISHES;
+  const cheapest = poolBase.reduce((best, dish) => (cost(dish) < cost(best) ? dish : best));
 
   const grid: string[][] = [];
   /** Keeps the same meal slot from repeating on back-to-back days. */
@@ -126,11 +158,11 @@ export function generatePlan(input: PlanInput, seed = Math.floor(Math.random() *
       const target = slotsLeft > 0 ? remaining / slotsLeft : 0;
       const usedToday = new Set(row);
 
-      let options = DISHES.filter(
+      let options = poolBase.filter(
         (dish) => !usedToday.has(dish.name) && dish.name !== lastByMeal[meal],
       );
-      if (options.length === 0) options = DISHES.filter((dish) => !usedToday.has(dish.name));
-      if (options.length === 0) options = DISHES;
+      if (options.length === 0) options = poolBase.filter((dish) => !usedToday.has(dish.name));
+      if (options.length === 0) options = poolBase;
 
       // Nothing in the pool fits what's left: fall back to the single cheapest dish
       // so an impossible budget overshoots as little as possible.
@@ -213,11 +245,16 @@ export function swapOptions(
   day: number,
   meal: number,
   pantry: Pantry = EMPTY_PANTRY,
+  equipment: Equipment = ALL_EQUIPMENT,
 ): { dish: Dish; cost: number; delta: number; isCurrent: boolean }[] {
   const current = dishOf(plan, day, meal);
   const costOf = (dish: Dish) => slotCost(dish, plan.people, pantry);
   const currentCost = costOf(current);
-  return [...DISHES]
+  const allowed = DISHES.filter((dish) => hasEquipment(dish, equipment));
+  const pool = allowed.some((dish) => dish.name === current.name)
+    ? allowed
+    : [...allowed, current];
+  return [...pool]
     .sort((a, b) => costOf(a) - costOf(b))
     .map((dish) => {
       const cost = costOf(dish);

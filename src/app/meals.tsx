@@ -4,24 +4,25 @@ import { StepScreen } from '@/components/step';
 import { Card, Chip } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { peso, pesoShort } from '@/lib/format';
-import { CHEAPEST_DISH } from '@/lib/plan';
+import { cheapestDishFor } from '@/lib/plan';
 import { colors, radius, spacing } from '@/theme';
 
 const MEAL_OPTIONS = [1, 2, 3];
 
 export default function MealsScreen() {
-  const { budget, days, mealsPerDay, people, setMealsPerDay } = usePlan();
+  const { budget, days, mealsPerDay, people, equipmentSet, setMealsPerDay } = usePlan();
+  const cheapest = cheapestDishFor(equipmentSet);
 
   const slots = days * mealsPerDay;
   const perMeal = slots > 0 ? budget / slots : 0;
   const perPerson = people > 0 ? perMeal / people : 0;
   const perDay = perMeal * mealsPerDay;
-  const minimum = CHEAPEST_DISH.withRicePerServing * slots * people;
+  const minimum = cheapest.withRicePerServing * slots * people;
   const tooSmall = budget > 0 && budget < minimum;
 
   return (
     <StepScreen
-      step={4}
+      step={5}
       title="How many meals a day?"
       hint="Pick the meals you actually cook. Three covers breakfast, lunch, and dinner."
       actionLabel="Next"
@@ -65,8 +66,8 @@ export default function MealsScreen() {
         <View style={styles.warning}>
           <Text style={styles.warningText}>
             {pesoShort(budget)} isn’t enough for {slots} meals for {people}{' '}
-            {people === 1 ? 'person' : 'people'}. The cheapest is {CHEAPEST_DISH.name} at{' '}
-            {peso(CHEAPEST_DISH.withRicePerServing * people)} per meal, so you need{' '}
+            {people === 1 ? 'person' : 'people'}. The cheapest is {cheapest.name} at{' '}
+            {peso(cheapest.withRicePerServing * people)} per meal, so you need{' '}
             {pesoShort(minimum)}.
           </Text>
         </View>

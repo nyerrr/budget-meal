@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
@@ -91,7 +91,8 @@ const styles = StyleSheet.create({
     borderColor: colors.brand,
   },
   chipText: {
-    fontSize: 17,
+    fontSize: 15,
+    fontWeight: '600',
     color: colors.text,
   },
   chipTextActive: {
@@ -102,15 +103,15 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   button: {
-    minHeight: 54,
+    minHeight: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.brand,
   },
   buttonSecondary: {
     backgroundColor: colors.bg,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.brand,
   },
   buttonDisabled: {
@@ -130,6 +131,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
+    shadowColor: '#26372B',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.045,
+    shadowRadius: 12,
+    elevation: 1,
   },
   divider: {
     height: 1,

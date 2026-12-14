@@ -19,15 +19,16 @@ Eating on a tight budget usually means guessing at the palengke. This app keeps 
 | `src/app/index.tsx` | Step 1 · Budget | How much money you have for the whole plan |
 | `src/app/people.tsx` | Step 2 · People | How many people eat each meal |
 | `src/app/days.tsx` | Step 3 · Days | How many days to plan for |
-| `src/app/meals.tsx` | Step 4 · Meals | How many meals a day, plus the per-meal allowance |
-| `src/app/pantry.tsx` | Step 5 · Pantry | Tick the ingredients you already have at home |
+| `src/app/equipment.tsx` | Step 4 · Equipment | What cooking equipment you have (pot, pan) |
+| `src/app/meals.tsx` | Step 5 · Meals | How many meals a day, plus the per-meal allowance |
+| `src/app/pantry.tsx` | Step 6 · Pantry | Tick the ingredients you already have at home |
 | `src/app/plan.tsx` | Meal plan | Auto-generated plan; tap any slot to swap that dish |
 | `src/app/shopping.tsx` | Shopping list | What to buy vs what you already have, with totals against budget |
 | `src/app/dish/[name].tsx` | Dish detail | Cook time, equipment, ingredients, and cost breakdown |
 
-Setup is a five-step wizard — **Budget → People → Days → Meals → Pantry** — with one question per screen, then the plan is generated. The shared step shell (`src/components/step.tsx`) shows the progress dots and the pinned Next button.
+Setup is a six-step wizard — **Budget → People → Days → Equipment → Meals → Pantry** — with one question per screen, then the plan is generated. The shared step shell (`src/components/step.tsx`) shows the progress dots and the pinned Next button.
 
-Each meal slot is one plate per person, so `people` multiplies every cost and quantity: a ₱25.16 serving for 4 people costs ₱100.64 per slot, and the shopping list buys enough for four.
+Each meal slot is one plate per person, so `people` multiplies every cost and quantity: a ₱25.16 serving for 4 people costs ₱100.64 per slot, and the shopping list buys enough for four. Equipment limits which dishes can be planned and offered as swaps.
 
 How the plan is built: each slot spends `remaining budget / remaining slots`, so the plan uses the money instead of leaving it unspent. Dishes repeat only when the budget is below the cheapest possible plan.
 

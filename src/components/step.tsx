@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
-/** Setup screens: budget, people, days, meals, pantry. */
-export const TOTAL_STEPS = 5;
+/** Setup screens: budget, people, days, equipment, meals, pantry. */
+export const TOTAL_STEPS = 6;
 
 /** Progress dots + "Step N of 4", shared by the setup screens. */
 export function StepProgress({ step }: { step: number }) {
@@ -69,7 +69,8 @@ export function StepScreen({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: {
-    padding: spacing.xl,
+    padding: spacing.lg,
+    paddingTop: spacing.xl,
     paddingBottom: spacing.xl,
     gap: spacing.lg,
   },
@@ -85,8 +86,8 @@ const styles = StyleSheet.create({
   },
   dot: {
     flex: 1,
-    height: 6,
-    borderRadius: 3,
+    height: 5,
+    borderRadius: 999,
     backgroundColor: colors.border,
   },
   dotOn: {
@@ -103,9 +104,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '700',
-    lineHeight: 32,
+    fontSize: 32,
+    fontWeight: '800',
+    lineHeight: 38,
+    letterSpacing: -0.8,
     color: colors.text,
   },
   hint: {
@@ -114,9 +116,9 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   footer: {
-    padding: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
     backgroundColor: colors.bg,
   },
 });
