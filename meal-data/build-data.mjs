@@ -69,6 +69,10 @@ const dishes = dishesCsv.map((d) => ({
   dishCost: round(num(d.dish_cost)),
   costPerServing: round(num(d.cost_per_serving)),
   withRicePerServing: round(num(d.with_rice_per_serving)),
+  steps: (d.steps || '')
+    .split('|')
+    .map((step) => step.trim())
+    .filter(Boolean),
   ingredients: byDish.get(d.dish) ?? [],
 }));
 
@@ -112,6 +116,8 @@ export type Dish = {
   costPerServing: number;
   /** Cost of one serving including its rice. Use this for budgeting. */
   withRicePerServing: number;
+  /** Step-by-step cooking instructions. */
+  steps: string[];
   ingredients: Ingredient[];
 };
 

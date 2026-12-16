@@ -1,21 +1,35 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, Divider } from '@/components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Divider,
+  EmptyState,
+  InteractivePressable,
+  SectionHeader,
+} from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { peso, quantity, round2 } from '@/lib/format';
 import { RICE_PRICE_PER_GRAM, shoppingList, type ShoppingItem } from '@/lib/plan';
-import { colors, spacing } from '@/theme';
+import { colors, layout, spacing, tabularNums, tap, typography } from '@/theme';
 
 export default function ShoppingScreen() {
+  const insets = useSafeAreaInsets();
   const { plan, budget, ownedSet } = usePlan();
+  const [basket, setBasket] = useState<string[]>([]);
 
   if (!plan) {
     return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>No list yet</Text>
-        <Text style={styles.emptyText}>Build a meal plan first to see what to buy.</Text>
-        <Button label="Back to budget" onPress={() => router.replace('/')} />
-      </View>
+      <EmptyState
+        title="No shopping list yet"
+        message="Build a meal plan first to see everything you need to buy."
+        actionLabel="Back to home"
+        onAction={() => router.replace('/')}
+      />
     );
   }
 
@@ -23,254 +37,384 @@ export default function ShoppingScreen() {
   const over = list.toBuyTotal > budget + 0.005;
   const remainder = round2(budget - list.toBuyTotal);
 
+  const toBuyItems: ShoppingItem[] = list.riceOwned
+    ? list.toBuy
+    : [
+        ...list.toBuy,
+        {
+          name: 'rice',
+          unit: 'g',
+          qty: list.riceGrams,
+          cost: list.riceCost,
+          owned: false,
+        },
+      ];
+
+  const basketSet = new Set(basket);
+  const checkedCount = toBuyItems.filter((item) =>
+    basketSet.has(`${item.name}-${item.unit}`),
+  ).length;
+
+  const toggleBasket = (key: string) => {
+    setBasket((current) =>
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
+    );
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Card style={styles.summary}>
-        <Text style={styles.summaryTitle}>
-          {list.meals} {list.meals === 1 ? 'meal' : 'meals'} over {plan.days}{' '}
-          {plan.days === 1 ? 'day' : 'days'} for {plan.people}{' '}
-          {plan.people === 1 ? 'person' : 'people'}
-        </Text>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>To buy</Text>
-          <Text style={styles.summaryValue}>{peso(list.toBuyTotal)}</Text>
-        </View>
-        {list.savedTotal > 0.01 ? (
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Already have (saved)</Text>
-            <Text style={styles.savedValue}>−{peso(list.savedTotal)}</Text>
+    <ScrollView
+      style={styles.flex}
+      contentContainerStyle={[
+        styles.scrollContent,
+        { paddingBottom: Math.max(insets.bottom, spacing.xl) + spacing.lg },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.container}>
+        <Card style={styles.summary}>
+          <View style={styles.summaryHeader}>
+            <Text style={styles.summaryOverline}>
+              {list.meals} {list.meals === 1 ? 'MEAL' : 'MEALS'} ? {plan.days}{' '}
+              {plan.days === 1 ? 'DAY' : 'DAYS'} ? {plan.people}{' '}
+              {plan.people === 1 ? 'PERSON' : 'PEOPLE'}
+            </Text>
+            <Badge
+              label={over ? 'Over budget' : 'Within budget'}
+              tone={over ? 'danger' : 'sage'}
+            />
           </View>
+
+          <View style={styles.heroRow}>
+            <Text style={styles.heroLabel}>Estimated to buy</Text>
+            <Text style={styles.heroTotal}>{peso(list.toBuyTotal)}</Text>
+          </View>
+
+          <Divider style={styles.divider} />
+
+          {list.savedTotal > 0.01 ? (
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Saved from pantry</Text>
+              <Text style={styles.savedValue}>−{peso(list.savedTotal)}</Text>
+            </View>
+          ) : null}
+
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Without pantry</Text>
+            <Text style={styles.summaryValue}>{peso(list.fullTotal)}</Text>
+          </View>
+
+          <Text style={[styles.budgetLine, over && styles.budgetOver]}>
+            {over
+              ? `Over your ${peso(budget)} budget by ${peso(Math.abs(remainder))}`
+              : `${peso(remainder)} left from your ${peso(budget)} budget`}
+          </Text>
+        </Card>
+
+        <SectionHeader
+          title="To buy"
+          hint={
+            toBuyItems.length > 0
+              ? 'Tap items to check them off in your basket'
+              : undefined
+          }
+          right={
+            toBuyItems.length > 0 ? (
+              <View style={styles.basketMeta}>
+                <Badge
+                  label={`${checkedCount}/${toBuyItems.length} checked`}
+                  tone={checkedCount === toBuyItems.length ? 'sage' : 'neutral'}
+                />
+                {checkedCount > 0 ? (
+                  <Button
+                    label="Reset"
+                    variant="ghost"
+                    size="md"
+                    onPress={() => setBasket([])}
+                  />
+                ) : null}
+              </View>
+            ) : undefined
+          }
+        />
+
+        <Card style={styles.itemsCard}>
+          {toBuyItems.length === 0 ? (
+            <Text style={styles.emptyRow}>
+              Nothing left to buy ? your pantry covers every ingredient.
+            </Text>
+          ) : (
+            toBuyItems.map((item, index) => {
+              const key = `${item.name}-${item.unit}`;
+              return (
+                <CheckableItemRow
+                  key={key}
+                  item={item}
+                  checked={basketSet.has(key)}
+                  last={index === toBuyItems.length - 1}
+                  onToggle={() => toggleBasket(key)}
+                />
+              );
+            })
+          )}
+        </Card>
+
+        {list.owned.length > 0 || list.riceOwned ? (
+          <>
+            <SectionHeader
+              title="Already at home"
+              hint="Excluded from your palengke budget"
+            />
+            <Card variant="muted" style={styles.itemsCard}>
+              {list.owned.map((item, index) => (
+                <OwnedItemRow
+                  key={`${item.name}-${item.unit}`}
+                  item={item}
+                  last={index === list.owned.length - 1 && !list.riceOwned}
+                />
+              ))}
+              {list.riceOwned ? (
+                <OwnedItemRow
+                  item={{
+                    name: 'rice',
+                    unit: 'g',
+                    qty: list.riceGrams,
+                    cost: list.riceCost,
+                    owned: true,
+                  }}
+                  last
+                />
+              ) : null}
+            </Card>
+          </>
         ) : null}
-        <Divider />
-        <View style={styles.summaryRow}>
-          <Text style={styles.totalLabel}>If you bought everything</Text>
-          <Text style={styles.totalValue}>{peso(list.fullTotal)}</Text>
-        </View>
-        <Text style={[styles.budgetLine, over && styles.budgetOver]}>
-          {over
-            ? `Over budget by ${peso(Math.abs(remainder))}`
-            : `Within budget: ${peso(budget)}, ${peso(remainder)} left`}
+
+        <Text style={styles.footnote}>
+          Prices are based on kilo, bundle, or can market estimates. Unlisted side rice is
+          estimated at {peso(RICE_PRICE_PER_GRAM * 1000)} per kilo. Cooking fuel and minor
+          seasonings are excluded.
         </Text>
-      </Card>
 
-      <Text style={styles.sectionTitle}>To buy</Text>
-      <Card style={styles.itemsCard}>
-        {list.toBuy.map((item, index) => (
-          <ItemRow
-            key={`${item.name}-${item.unit}`}
-            item={item}
-            last={index === list.toBuy.length - 1 && list.riceOwned}
+        <View style={styles.actions}>
+          <Button
+            label="Edit pantry"
+            onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
           />
-        ))}
-        {list.riceOwned ? null : (
-          <ItemRow
-            item={{
-              name: 'rice',
-              unit: 'g',
-              qty: list.riceGrams,
-              cost: list.riceCost,
-              owned: false,
-            }}
-            last
-          />
-        )}
-        {list.toBuy.length === 0 ? (
-          <Text style={styles.emptyRow}>Nothing left to buy — your pantry covers it all.</Text>
-        ) : null}
-      </Card>
-
-      {list.owned.length > 0 || list.riceOwned ? (
-        <>
-          <Text style={styles.sectionTitle}>Already at home</Text>
-          <Card style={styles.ownedCard}>
-            {list.owned.map((item, index) => (
-              <ItemRow
-                key={`${item.name}-${item.unit}`}
-                item={item}
-                last={index === list.owned.length - 1 && list.riceOwned}
-                muted
-              />
-            ))}
-            {list.riceOwned ? (
-              <ItemRow
-                item={{
-                  name: 'rice',
-                  unit: 'g',
-                  qty: list.riceGrams,
-                  cost: list.riceCost,
-                  owned: true,
-                }}
-                last
-                muted
-              />
-            ) : null}
-          </Card>
-        </>
-      ) : null}
-
-      <Text style={styles.footnote}>
-        Prices are per kilo, bundle, or can. Rice is the only thing most ulam recipes don’t list —{' '}
-        {peso(RICE_PRICE_PER_GRAM * 1000)} per kilo is the basis here. Gas, electricity, and
-        seasonings are not included.
-      </Text>
-
-      <Button
-        label="Edit pantry"
-        variant="secondary"
-        onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
-      />
-      <Button label="Back to plan" variant="secondary" onPress={() => router.back()} />
+          <Button label="Back to meal plan" variant="secondary" onPress={() => router.back()} />
+        </View>
+      </View>
     </ScrollView>
   );
 }
 
-function ItemRow({
+function CheckableItemRow({
   item,
+  checked,
   last,
-  muted = false,
+  onToggle,
 }: {
   item: ShoppingItem;
+  checked: boolean;
   last: boolean;
-  muted?: boolean;
+  onToggle: () => void;
 }) {
   return (
-    <View style={[styles.item, last && styles.itemLast]}>
+    <InteractivePressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      accessibilityLabel={`${item.name}, ${quantity(item.qty)} ${item.unit}, ${peso(item.cost)}`}
+      onPress={onToggle}
+      style={({ hovered }) => [
+        styles.item,
+        hovered && styles.itemHover,
+        last && styles.itemLast,
+        checked && styles.itemChecked,
+      ]}
+    >
+      <Checkbox checked={checked} tone="brand" />
       <View style={styles.itemText}>
-        <Text style={[styles.itemName, muted && styles.mutedText]}>{item.name}</Text>
+        <Text style={[styles.itemName, checked && styles.checkedText]}>{item.name}</Text>
         <Text style={styles.itemQty}>
           {quantity(item.qty)} {item.unit}
         </Text>
       </View>
-      <Text style={[styles.itemCost, muted && styles.mutedText]}>{peso(item.cost)}</Text>
+      <Text style={[styles.itemCost, checked && styles.checkedText]}>{peso(item.cost)}</Text>
+    </InteractivePressable>
+  );
+}
+
+function OwnedItemRow({ item, last }: { item: ShoppingItem; last: boolean }) {
+  return (
+    <View style={[styles.item, last && styles.itemLast]}>
+      <View style={styles.itemText}>
+        <View style={styles.ownedNameRow}>
+          <Text style={styles.ownedName}>{item.name}</Text>
+          <Badge label="At home" tone="sage" />
+        </View>
+        <Text style={styles.itemQty}>
+          {quantity(item.qty)} {item.unit}
+        </Text>
+      </View>
+      <Text style={styles.ownedCost}>{peso(item.cost)}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xl * 2,
-    gap: spacing.md,
-  },
-  empty: {
+  flex: {
     flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-    gap: spacing.md,
+    backgroundColor: colors.bg,
   },
-  emptyTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.text,
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    alignItems: 'center',
   },
-  emptyText: {
-    fontSize: 16,
-    color: colors.muted,
-    lineHeight: 22,
+  container: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    gap: spacing.lg,
   },
   summary: {
-    backgroundColor: colors.brandSoft,
-    borderColor: colors.brandSoft,
     gap: spacing.sm,
   },
-  summaryTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    color: colors.brandDark,
+  summaryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  summaryOverline: {
+    ...typography.overline,
+    color: colors.muted,
+  },
+  heroRow: {
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  heroLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  heroTotal: {
+    ...typography.display,
+    color: colors.text,
+    ...tabularNums,
+  },
+  divider: {
+    marginVertical: spacing.xs,
   },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   summaryLabel: {
-    fontSize: 16,
-    color: colors.brandDark,
+    ...typography.body,
+    color: colors.textSecondary,
   },
   summaryValue: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '600',
-    color: colors.brandDark,
+    color: colors.text,
+    ...tabularNums,
   },
   savedValue: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '600',
-    color: colors.brand,
-  },
-  totalLabel: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.brandDark,
-  },
-  totalValue: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.brandDark,
+    color: colors.sage,
+    ...tabularNums,
   },
   budgetLine: {
-    fontSize: 14,
-    color: colors.brandDark,
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.sageDark,
+    marginTop: spacing.xs,
+    ...tabularNums,
   },
   budgetOver: {
-    fontWeight: '700',
     color: colors.danger,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-    marginTop: spacing.sm,
+  basketMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   itemsCard: {
-    paddingVertical: 0,
-  },
-  ownedCard: {
-    paddingVertical: 0,
-    backgroundColor: colors.card,
+    padding: 0,
+    overflow: 'hidden',
   },
   emptyRow: {
-    paddingVertical: spacing.lg,
+    padding: spacing.lg,
     color: colors.muted,
-    fontSize: 15,
+    ...typography.body,
+    textAlign: 'center',
   },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: tap.minHeight + 8,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     gap: spacing.md,
   },
+  itemHover: {
+    backgroundColor: colors.surfaceHover,
+  },
   itemLast: {
     borderBottomWidth: 0,
+  },
+  itemChecked: {
+    opacity: 0.55,
   },
   itemText: {
     flex: 1,
     gap: 2,
   },
   itemName: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.h3,
     color: colors.text,
     textTransform: 'capitalize',
   },
   itemQty: {
-    fontSize: 13,
+    ...typography.caption,
     color: colors.muted,
+    ...tabularNums,
   },
   itemCost: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...typography.h3,
     color: colors.text,
+    ...tabularNums,
   },
-  mutedText: {
-    color: colors.muted,
+  checkedText: {
     textDecorationLine: 'line-through',
+    color: colors.muted,
+  },
+  ownedNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  ownedName: {
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    textTransform: 'capitalize',
+  },
+  ownedCost: {
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.muted,
+    ...tabularNums,
   },
   footnote: {
-    fontSize: 13,
-    lineHeight: 19,
+    ...typography.caption,
     color: colors.muted,
+  },
+  actions: {
+    gap: spacing.sm,
   },
 });

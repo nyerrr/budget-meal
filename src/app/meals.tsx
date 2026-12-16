@@ -1,13 +1,17 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { StepScreen } from '@/components/step';
-import { Card, Chip } from '@/components/ui';
+import { Card, Chip, Divider, StateBanner } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { peso, pesoShort } from '@/lib/format';
 import { cheapestDishFor } from '@/lib/plan';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing, tabularNums, typography } from '@/theme';
 
-const MEAL_OPTIONS = [1, 2, 3];
+const MEAL_OPTIONS = [
+  { value: 1, label: '1 meal', desc: 'One main home-cooked meal' },
+  { value: 2, label: '2 meals', desc: 'Lunch & dinner, or brunch & dinner' },
+  { value: 3, label: '3 meals', desc: 'Breakfast, lunch & dinner' },
+];
 
 export default function MealsScreen() {
   const { budget, days, mealsPerDay, people, equipmentSet, setMealsPerDay } = usePlan();
@@ -19,6 +23,7 @@ export default function MealsScreen() {
   const perDay = perMeal * mealsPerDay;
   const minimum = cheapest.withRicePerServing * slots * people;
   const tooSmall = budget > 0 && budget < minimum;
+  const selectedDesc = MEAL_OPTIONS.find((m) => m.value === mealsPerDay)?.desc;
 
   return (
     <StepScreen
@@ -29,48 +34,58 @@ export default function MealsScreen() {
       onAction={() => router.push('/pantry')}
     >
       <View style={styles.row}>
-        {MEAL_OPTIONS.map((value) => (
+        {MEAL_OPTIONS.map((option) => (
           <Chip
-            key={value}
-            label={`${value} ${value === 1 ? 'meal' : 'meals'}`}
-            active={mealsPerDay === value}
-            onPress={() => setMealsPerDay(value)}
-            accessibilityLabel={`${value} meals a day`}
+            key={option.value}
+            label={option.label}
+            active={mealsPerDay === option.value}
+            onPress={() => setMealsPerDay(option.value)}
+            accessibilityLabel={`${option.value} meals a day`}
+            style={styles.chip}
           />
         ))}
       </View>
 
+      {selectedDesc ? <Text style={styles.descText}>{selectedDesc}</Text> : null}
+
       <Card style={styles.summary}>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Per meal</Text>
-          <Text style={styles.summaryValue}>{peso(perMeal)}</Text>
+        <View style={styles.highlightGrid}>
+          <View style={styles.highlightBox}>
+            <Text style={styles.highlightLabel}>Per meal</Text>
+            <Text style={styles.highlightValue}>{peso(perMeal)}</Text>
+          </View>
+          <View style={styles.highlightDivider} />
+          <View style={styles.highlightBox}>
+            <Text style={styles.highlightLabel}>Per person</Text>
+            <Text style={styles.highlightValue}>{peso(perPerson)}</Text>
+          </View>
         </View>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Per person</Text>
-          <Text style={styles.summaryValue}>{peso(perPerson)}</Text>
-        </View>
+
+        <Divider style={styles.divider} />
+
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Per day</Text>
           <Text style={styles.summaryValue}>{peso(perDay)}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Meals</Text>
+          <Text style={styles.summaryLabel}>Total meals</Text>
           <Text style={styles.summaryValue}>
-            {slots} {slots === 1 ? 'meal' : 'meals'} for {people}{' '}
+            {slots} {slots === 1 ? 'meal' : 'meals'} ? {people}{' '}
             {people === 1 ? 'person' : 'people'}
           </Text>
         </View>
       </Card>
 
       {tooSmall ? (
-        <View style={styles.warning}>
-          <Text style={styles.warningText}>
-            {pesoShort(budget)} isn’t enough for {slots} meals for {people}{' '}
-            {people === 1 ? 'person' : 'people'}. The cheapest is {cheapest.name} at{' '}
-            {peso(cheapest.withRicePerServing * people)} per meal, so you need{' '}
-            {pesoShort(minimum)}.
-          </Text>
-        </View>
+        <StateBanner
+          tone="warning"
+          title="Budget is below minimum dish cost"
+          message={`${pesoShort(budget)} isn't enough for ${slots} meals for ${people} ${
+            people === 1 ? 'person' : 'people'
+          }. The cheapest compatible dish is ${cheapest.name} at ${peso(
+            cheapest.withRicePerServing * people,
+          )} per meal (minimum ${pesoShort(minimum)}).`}
+        />
       ) : null}
     </StepScreen>
   );
@@ -79,13 +94,43 @@ export default function MealsScreen() {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm,
   },
+  chip: {
+    flex: 1,
+  },
+  descText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
   summary: {
-    backgroundColor: colors.brandSoft,
-    borderColor: colors.brandSoft,
     gap: spacing.sm,
+  },
+  highlightGrid: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  highlightBox: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  highlightDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: colors.border,
+  },
+  highlightLabel: {
+    ...typography.caption,
+    color: colors.muted,
+  },
+  highlightValue: {
+    ...typography.h1,
+    color: colors.brand,
+    ...tabularNums,
+  },
+  divider: {
+    marginVertical: spacing.xs,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -94,22 +139,13 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   summaryLabel: {
-    fontSize: 17,
-    color: colors.brandDark,
+    ...typography.body,
+    color: colors.textSecondary,
   },
   summaryValue: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: colors.brandDark,
-  },
-  warning: {
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.warningSoft,
-  },
-  warningText: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.warning,
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.text,
+    ...tabularNums,
   },
 });

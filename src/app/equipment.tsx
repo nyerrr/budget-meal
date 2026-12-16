@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { StepScreen } from '@/components/step';
+import { Badge, Card, Checkbox, InteractivePressable, StateBanner } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { DISHES } from '@/data/dishes';
-import { colors, radius, spacing, tap } from '@/theme';
+import { colors, radius, spacing, tabularNums, tap, typography } from '@/theme';
 
 const EQUIPMENT_OPTIONS = [
   {
     name: 'pot',
-    label: 'Pot',
+    label: 'Pot / kaldero',
     hint: 'For soups, stews, boiling, lugaw',
   },
   {
@@ -22,14 +23,16 @@ export default function EquipmentScreen() {
   const { ownedEquipment, toggleEquipment } = usePlan();
   const selected = new Set(ownedEquipment);
   const canCook = DISHES.filter((dish) => selected.has(dish.equipment)).length;
+  const ratio = DISHES.length > 0 ? canCook / DISHES.length : 0;
+  const hasNone = selected.size === 0;
 
   return (
     <StepScreen
       step={4}
       title="What cooking equipment do you have?"
-      hint="We’ll only suggest dishes you can actually cook."
+      hint="We'll only suggest dishes you can actually cook."
       actionLabel="Next"
-      actionDisabled={selected.size === 0}
+      actionDisabled={hasNone}
       onAction={() => router.push('/meals')}
     >
       <View style={styles.list}>
@@ -37,36 +40,54 @@ export default function EquipmentScreen() {
           const active = selected.has(option.name);
           const count = DISHES.filter((dish) => dish.equipment === option.name).length;
           return (
-            <Pressable
+            <InteractivePressable
               key={option.name}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: active }}
               accessibilityLabel={`${option.label}, ${count} dishes`}
               onPress={() => toggleEquipment(option.name)}
-              style={({ pressed }) => [
+              style={({ hovered }) => [
                 styles.row,
+                hovered && !active && styles.rowHover,
                 active && styles.rowActive,
-                pressed && styles.pressed,
               ]}
             >
-              <View style={[styles.checkbox, active && styles.checkboxOn]}>
-                {active ? <Text style={styles.checkmark}>✓</Text> : null}
-              </View>
+              <Checkbox checked={active} />
+
               <View style={styles.text}>
-                <Text style={styles.label}>{option.label}</Text>
+                <View style={styles.labelRow}>
+                  <Text style={styles.label}>{option.label}</Text>
+                  <Badge label={`${count} dishes`} tone={active ? 'brand' : 'neutral'} />
+                </View>
                 <Text style={styles.hint}>{option.hint}</Text>
               </View>
-              <Text style={styles.count}>{count} dishes</Text>
-            </Pressable>
+            </InteractivePressable>
           );
         })}
       </View>
 
-      <Text style={styles.note}>
-        {selected.size === 0
-          ? 'Pick at least one so we know what you can cook.'
-          : `${canCook} of ${DISHES.length} dishes match what you have.`}
-      </Text>
+      {hasNone ? (
+        <StateBanner
+          tone="error"
+          title="Select at least one option"
+          message="Choose pot, pan, or both so the planner can match compatible recipes."
+        />
+      ) : (
+        <Card variant="muted" style={styles.coverageCard}>
+          <View style={styles.coverageTop}>
+            <Text style={styles.coverageLabel}>Available recipes</Text>
+            <Text style={styles.coverageValue}>
+              {canCook} of {DISHES.length}
+            </Text>
+          </View>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+          </View>
+          <Text style={styles.coverageHint}>
+            Every dish in your plan will match your kitchen setup.
+          </Text>
+        </Card>
+      )}
     </StepScreen>
   );
 }
@@ -78,63 +99,72 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: tap.minHeight + 20,
-    padding: spacing.md,
+    minHeight: tap.minHeight + 24,
+    padding: spacing.lg,
     borderRadius: radius.md,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surface,
     gap: spacing.md,
+  },
+  rowHover: {
+    backgroundColor: colors.surfaceHover,
+    borderColor: colors.borderStrong,
   },
   rowActive: {
     borderColor: colors.brand,
     backgroundColor: colors.brandSoft,
   },
-  pressed: {
-    opacity: 0.75,
-  },
-  checkbox: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bg,
-  },
-  checkboxOn: {
-    backgroundColor: colors.brand,
-    borderColor: colors.brand,
-  },
-  checkmark: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
-    lineHeight: 18,
-  },
   text: {
     flex: 1,
-    gap: 2,
+    gap: spacing.xs,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   label: {
-    fontSize: 17,
-    fontWeight: '700',
+    ...typography.h3,
     color: colors.text,
   },
   hint: {
-    fontSize: 14,
-    lineHeight: 19,
-    color: colors.muted,
+    ...typography.body,
+    color: colors.textSecondary,
   },
-  count: {
-    fontSize: 13,
+  coverageCard: {
+    gap: spacing.sm,
+  },
+  coverageTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  coverageLabel: {
+    ...typography.caption,
     fontWeight: '600',
-    color: colors.muted,
+    color: colors.text,
   },
-  note: {
-    fontSize: 14,
-    lineHeight: 20,
+  coverageValue: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.text,
+    ...tabularNums,
+  },
+  track: {
+    height: 6,
+    borderRadius: radius.xs,
+    backgroundColor: colors.border,
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: radius.xs,
+    backgroundColor: colors.brand,
+  },
+  coverageHint: {
+    ...typography.caption,
     color: colors.muted,
   },
 });

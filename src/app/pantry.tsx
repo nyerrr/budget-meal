@@ -1,13 +1,29 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StepProgress } from '@/components/step';
-import { Button, Card } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  InteractivePressable,
+  StateBanner,
+} from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { INGREDIENTS, INGREDIENTS_BY_CATEGORY, type IngredientMeta } from '@/data/dishes';
 import { peso } from '@/lib/format';
 import { EMPTY_PANTRY, planTotal } from '@/lib/plan';
-import { colors, radius, spacing, tap } from '@/theme';
+import { colors, layout, radius, spacing, tabularNums, tap, typography } from '@/theme';
 
 /** Staples most households already have — one tap instead of scrolling. */
 const QUICK_PICKS = [
@@ -40,10 +56,12 @@ function titleCase(value: string): string {
 }
 
 export default function PantryScreen() {
+  const insets = useSafeAreaInsets();
   const { owned, ownedSet, plan, toggleOwned, clearOwned, build } = usePlan();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const editing = edit === '1';
   const [query, setQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const q = query.trim().toLowerCase();
   const results = useMemo(
@@ -63,91 +81,147 @@ export default function PantryScreen() {
   };
 
   return (
-    <View style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-        {editing ? null : <StepProgress step={6} />}
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          {editing ? null : <StepProgress step={6} />}
 
-        <Text style={styles.intro}>
-          Tick the ingredients you already have at home so you don’t pay for them twice. The plan
-          costs less as a result.
-        </Text>
+          <View style={styles.heading}>
+            <Text style={styles.title}>What&apos;s already in your pantry?</Text>
+            <Text style={styles.intro}>
+              Tick ingredients you already have at home so you don&apos;t pay for them twice.
+            </Text>
+          </View>
 
-        <TextInput
-          style={styles.search}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search ingredients"
-          placeholderTextColor={colors.muted}
-          autoCorrect={false}
-          accessibilityLabel="Search ingredients"
-        />
+          <View style={[styles.searchWrap, searchFocused && styles.searchWrapFocused]}>
+            <TextInput
+              style={styles.search}
+              value={query}
+              onChangeText={setQuery}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
+              placeholder="Search ingredients (e.g. garlic, egg)"
+              placeholderTextColor={colors.muted}
+              autoCorrect={false}
+              accessibilityLabel="Search ingredients"
+            />
+            {query.length > 0 ? (
+              <Button
+                label="Clear"
+                variant="ghost"
+                size="md"
+                onPress={() => setQuery('')}
+              />
+            ) : null}
+          </View>
 
-        {results ? (
-          <Card style={styles.groupCard}>
-            {results.length === 0 ? (
-              <Text style={styles.emptyResult}>No match for “{query}”.</Text>
+          {results ? (
+            results.length === 0 ? (
+              <StateBanner
+                title="No matching ingredients"
+                message={`No ingredient matches "${query}".`}
+                actionLabel="Clear search"
+                onAction={() => setQuery('')}
+              />
             ) : (
-              results.map((item, index) => (
-                <Row
-                  key={item.name}
-                  item={item}
-                  owned={ownedSet.has(item.name)}
-                  last={index === results.length - 1}
-                  onToggle={() => toggleOwned(item.name)}
-                />
-              ))
-            )}
-          </Card>
-        ) : (
-          <>
-            <Text style={styles.sectionTitle}>Common in the kitchen</Text>
-            <View style={styles.quickRow}>
-              {QUICK_PICKS.map((name) => (
-                <QuickPick
-                  key={name}
-                  label={titleCase(name)}
-                  active={ownedSet.has(name)}
-                  onPress={() => toggleOwned(name)}
-                />
-              ))}
-            </View>
-
-            {INGREDIENTS_BY_CATEGORY.map((group) => (
-              <View key={group.category} style={styles.group}>
-                <Text style={styles.sectionTitle}>{CATEGORY_LABELS[group.category] ?? group.category}</Text>
-                <Card style={styles.groupCard}>
-                  {group.items.map((item, index) => (
-                    <Row
-                      key={item.name}
-                      item={item}
-                      owned={ownedSet.has(item.name)}
-                      last={index === group.items.length - 1}
-                      onToggle={() => toggleOwned(item.name)}
+              <Card style={styles.groupCard}>
+                {results.map((item, index) => (
+                  <Row
+                    key={item.name}
+                    item={item}
+                    owned={ownedSet.has(item.name)}
+                    last={index === results.length - 1}
+                    onToggle={() => toggleOwned(item.name)}
+                  />
+                ))}
+              </Card>
+            )
+          ) : (
+            <>
+              <View style={styles.sectionBlock}>
+                <Text style={styles.sectionTitle}>Common in the kitchen</Text>
+                <View style={styles.quickRow}>
+                  {QUICK_PICKS.map((name) => (
+                    <QuickPick
+                      key={name}
+                      label={titleCase(name)}
+                      active={ownedSet.has(name)}
+                      onPress={() => toggleOwned(name)}
                     />
                   ))}
-                </Card>
+                </View>
               </View>
-            ))}
-          </>
-        )}
 
-        {owned.length > 0 ? (
-          <Pressable onPress={clearOwned} accessibilityRole="button" style={styles.clear}>
-            <Text style={styles.clearText}>Clear all ({owned.length})</Text>
-          </Pressable>
-        ) : null}
+              {INGREDIENTS_BY_CATEGORY.map((group) => {
+                const selectedCount = group.items.filter((i) => ownedSet.has(i.name)).length;
+                return (
+                  <View key={group.category} style={styles.sectionBlock}>
+                    <View style={styles.categoryHeader}>
+                      <Text style={styles.sectionTitle}>
+                        {CATEGORY_LABELS[group.category] ?? group.category}
+                      </Text>
+                      {selectedCount > 0 ? (
+                        <Badge label={`${selectedCount} at home`} tone="sage" />
+                      ) : null}
+                    </View>
+                    <Card style={styles.groupCard}>
+                      {group.items.map((item, index) => (
+                        <Row
+                          key={item.name}
+                          item={item}
+                          owned={ownedSet.has(item.name)}
+                          last={index === group.items.length - 1}
+                          onToggle={() => toggleOwned(item.name)}
+                        />
+                      ))}
+                    </Card>
+                  </View>
+                );
+              })}
+            </>
+          )}
+
+          {owned.length > 0 ? (
+            <View style={styles.clearRow}>
+              <Button
+                label={`Clear all selected (${owned.length})`}
+                variant="ghost"
+                size="md"
+                onPress={clearOwned}
+              />
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          {owned.length === 0
-            ? 'Nothing selected yet'
-            : `${owned.length} ${owned.length === 1 ? 'ingredient' : 'ingredients'} already at home`}
-          {savings > 0.01 ? ` · saves ${peso(savings)}` : ''}
-        </Text>
-        <Button label={editing ? 'Back to the list' : 'Build my plan'} onPress={primaryAction} />
+      <View
+        style={[
+          styles.footerWrap,
+          { paddingBottom: Math.max(insets.bottom, spacing.lg) },
+        ]}
+      >
+        <View style={styles.footerInner}>
+          <View style={styles.footerMetaRow}>
+            <Text style={styles.footerText}>
+              {owned.length === 0
+                ? 'Nothing selected yet'
+                : `${owned.length} ${owned.length === 1 ? 'item' : 'items'} at home`}
+            </Text>
+            {savings > 0.01 ? <Badge label={`Saves ${peso(savings)}`} tone="sage" /> : null}
+          </View>
+          <Button label={editing ? 'Back to the list' : 'Build my plan'} onPress={primaryAction} />
+        </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -163,26 +237,24 @@ function Row({
   onToggle: () => void;
 }) {
   return (
-    <Pressable
+    <InteractivePressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: owned }}
       accessibilityLabel={`${item.name}, ${peso(item.price)} per ${item.soldAs}`}
       onPress={onToggle}
-      style={({ pressed }) => [
+      style={({ hovered }) => [
         styles.row,
+        hovered && styles.rowHover,
         last && styles.rowLast,
-        pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.checkbox, owned && styles.checkboxOn]}>
-        {owned ? <Text style={styles.checkmark}>✓</Text> : null}
-      </View>
+      <Checkbox checked={owned} tone="sage" />
       <View style={styles.rowText}>
         <Text style={styles.rowName}>{titleCase(item.name)}</Text>
         <Text style={styles.rowMeta}>{item.soldAs}</Text>
       </View>
       <Text style={styles.rowPrice}>{peso(item.price)}</Text>
-    </Pressable>
+    </InteractivePressable>
   );
 }
 
@@ -196,50 +268,85 @@ function QuickPick({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <InteractivePressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: active }}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={({ hovered }) => [
         styles.pick,
+        hovered && !active && styles.pickHover,
         active && styles.pickActive,
-        pressed && styles.pressed,
+        active && hovered && styles.pickActiveHover,
       ]}
     >
-      <Text style={[styles.pickText, active && styles.pickTextActive]}>{label}</Text>
-    </Pressable>
+      <Text style={[styles.pickText, active && styles.pickTextActive]}>
+        {active ? `? ${label}` : label}
+      </Text>
+    </InteractivePressable>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.md,
-  },
-  intro: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.muted,
-  },
-  search: {
-    minHeight: tap.minHeight,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    fontSize: 16,
-    color: colors.text,
+  flex: {
+    flex: 1,
     backgroundColor: colors.bg,
   },
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    alignItems: 'center',
+  },
+  container: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    gap: spacing.lg,
+  },
+  heading: {
+    gap: spacing.sm,
+  },
+  title: {
+    ...typography.h1,
+    color: colors.text,
+  },
+  intro: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: tap.minHeight + 4,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.xs,
+    backgroundColor: colors.surface,
+    gap: spacing.sm,
+  },
+  searchWrapFocused: {
+    borderWidth: 2,
+    borderColor: colors.focusRing,
+  },
+  search: {
+    flex: 1,
+    minHeight: 44,
+    ...typography.body,
+    color: colors.text,
+  },
+  sectionBlock: {
+    gap: spacing.sm,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+    ...typography.overline,
     color: colors.muted,
-    marginTop: spacing.sm,
   },
   quickRow: {
     flexDirection: 'row',
@@ -250,107 +357,94 @@ const styles = StyleSheet.create({
     minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: 999,
-    borderWidth: 2,
+    borderRadius: radius.sm,
+    borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surface,
+  },
+  pickHover: {
+    backgroundColor: colors.surfaceHover,
+    borderColor: colors.borderStrong,
   },
   pickActive: {
-    backgroundColor: colors.brand,
-    borderColor: colors.brand,
+    backgroundColor: colors.sage,
+    borderColor: colors.sage,
+  },
+  pickActiveHover: {
+    backgroundColor: colors.sageHover,
+    borderColor: colors.sageHover,
   },
   pickText: {
-    fontSize: 14,
+    ...typography.caption,
+    fontWeight: '600',
     color: colors.text,
   },
   pickTextActive: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-  group: {
-    gap: spacing.xs,
+    color: colors.onAccent,
   },
   groupCard: {
-    paddingVertical: 0,
-    paddingHorizontal: spacing.lg,
-  },
-  emptyResult: {
-    paddingVertical: spacing.lg,
-    color: colors.muted,
-    fontSize: 15,
+    padding: 0,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: tap.minHeight + 8,
     paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     gap: spacing.md,
+  },
+  rowHover: {
+    backgroundColor: colors.surfaceHover,
   },
   rowLast: {
     borderBottomWidth: 0,
   },
   rowText: {
     flex: 1,
-    gap: 1,
+    gap: 2,
   },
   rowName: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.h3,
     color: colors.text,
   },
   rowMeta: {
-    fontSize: 13,
+    ...typography.caption,
     color: colors.muted,
   },
   rowPrice: {
-    fontSize: 15,
+    ...typography.body,
     fontWeight: '600',
     color: colors.text,
+    ...tabularNums,
   },
-  checkbox: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.border,
+  clearRow: {
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  checkboxOn: {
-    backgroundColor: colors.brand,
-    borderColor: colors.brand,
-  },
-  checkmark: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
-    lineHeight: 18,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  clear: {
-    alignSelf: 'center',
-    paddingVertical: spacing.sm,
+  footerWrap: {
     paddingHorizontal: spacing.lg,
-  },
-  clearText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.danger,
-  },
-  footer: {
-    padding: spacing.lg,
-    gap: spacing.sm,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    gap: spacing.sm,
+  },
+  footerMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: 24,
   },
   footerText: {
-    fontSize: 14,
-    color: colors.muted,
-    textAlign: 'center',
+    ...typography.caption,
+    color: colors.textSecondary,
   },
 });

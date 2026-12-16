@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button } from '@/components/ui';
-import { colors, spacing } from '@/theme';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Badge, Button } from '@/components/ui';
+import { colors, layout, radius, spacing, typography } from '@/theme';
 
 /** Setup screens: budget, people, days, equipment, meals, pantry. */
 export const TOTAL_STEPS = 6;
 
-/** Progress dots + "Step N of 4", shared by the setup screens. */
+/** Segmented progress bar and step counter shared by the setup screens. */
 export function StepProgress({ step }: { step: number }) {
   return (
     <View
@@ -15,21 +16,29 @@ export function StepProgress({ step }: { step: number }) {
       accessibilityLabel={`Step ${step} of ${TOTAL_STEPS}`}
       accessibilityValue={{ min: 1, max: TOTAL_STEPS, now: step }}
     >
-      <View style={styles.dots}>
-        {Array.from({ length: TOTAL_STEPS }, (_, index) => (
-          <View key={index} style={[styles.dot, index < step && styles.dotOn]} />
-        ))}
+      <View style={styles.segments}>
+        {Array.from({ length: TOTAL_STEPS }, (_, index) => {
+          const isCompleted = index < step - 1;
+          const isCurrent = index === step - 1;
+          return (
+            <View
+              key={index}
+              style={[
+                styles.segment,
+                isCompleted && styles.segmentCompleted,
+                isCurrent && styles.segmentCurrent,
+              ]}
+            />
+          );
+        })}
       </View>
-      <Text style={styles.stepText}>
-        Step {step} of {TOTAL_STEPS}
-      </Text>
+      <Badge label={`${step} / ${TOTAL_STEPS}`} tone="neutral" />
     </View>
   );
 }
 
 /**
- * One question per screen: progress, title, hint, the input, and a pinned
- * Next button. Keeps every setup screen the same height and rhythm.
+ * One question per screen: progress, heading, body, and pinned primary CTA.
  */
 export function StepScreen({
   step,
@@ -48,77 +57,106 @@ export function StepScreen({
   onAction: () => void;
   actionDisabled?: boolean;
 }) {
+  const insets = useSafeAreaInsets();
+
   return (
-    <View style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-        <StepProgress step={step} />
-        <View style={styles.heading}>
-          <Text style={styles.title}>{title}</Text>
-          {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          <StepProgress step={step} />
+          <View style={styles.heading}>
+            <Text style={styles.title}>{title}</Text>
+            {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+          </View>
+          <View style={styles.body}>{children}</View>
         </View>
-        {children}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <Button label={actionLabel} onPress={onAction} disabled={actionDisabled} />
+      <View
+        style={[
+          styles.footerWrap,
+          { paddingBottom: Math.max(insets.bottom, spacing.lg) },
+        ]}
+      >
+        <View style={styles.footerInner}>
+          <Button label={actionLabel} onPress={onAction} disabled={actionDisabled} />
+        </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: {
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg,
+  flex: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    alignItems: 'center',
+  },
+  container: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    gap: spacing.xl,
   },
   progress: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
-  dots: {
+  segments: {
     flex: 1,
     flexDirection: 'row',
-    gap: 6,
+    gap: spacing.xs,
   },
-  dot: {
+  segment: {
     flex: 1,
-    height: 5,
-    borderRadius: 999,
+    height: 4,
+    borderRadius: radius.xs,
     backgroundColor: colors.border,
   },
-  dotOn: {
-    backgroundColor: colors.brand,
+  segmentCompleted: {
+    backgroundColor: colors.brandBorder,
   },
-  stepText: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    color: colors.muted,
+  segmentCurrent: {
+    backgroundColor: colors.brand,
   },
   heading: {
     gap: spacing.sm,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '800',
-    lineHeight: 38,
-    letterSpacing: -0.8,
+    ...typography.h1,
     color: colors.text,
   },
   hint: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.muted,
+    ...typography.body,
+    color: colors.textSecondary,
   },
-  footer: {
+  body: {
+    gap: spacing.lg,
+  },
+  footerWrap: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
-    backgroundColor: colors.bg,
+    paddingTop: spacing.lg,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    alignItems: 'center',
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
   },
 });

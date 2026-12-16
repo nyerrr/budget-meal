@@ -26,6 +26,8 @@ export type Dish = {
   costPerServing: number;
   /** Cost of one serving including its rice. Use this for budgeting. */
   withRicePerServing: number;
+  /** Step-by-step cooking instructions. */
+  steps: string[];
   ingredients: Ingredient[];
 };
 
@@ -64,6 +66,12 @@ export const DISHES: Dish[] = [
     "dishCost": 40.6,
     "costPerServing": 20.3,
     "withRicePerServing": 24.3,
+    "steps": [
+      "Rinse 1/2 cup monggo. Put in a pot with 3-4 cups water and boil over medium-high heat (about 5 minutes to reach a boil).",
+      "Lower heat to medium-low and simmer 25-30 minutes, stirring every 5 minutes, until beans are soft and starting to break apart. Add water if it gets too thick.",
+      "In a pan, heat oil over medium heat. Sauté garlic 30 seconds until fragrant, then onion 1 minute, then tomato 2 minutes until softened.",
+      "Pour the sautéed mix into the monggo. Add malunggay and simmer 2-3 minutes until leaves wilt. Season with about 1/2 tsp salt, taste, and serve."
+    ],
     "ingredients": [
       {
         "name": "monggo",
@@ -118,6 +126,12 @@ export const DISHES: Dish[] = [
     "dishCost": 42.32,
     "costPerServing": 21.16,
     "withRicePerServing": 25.16,
+    "steps": [
+      "Boil or grill the eggplant 8-12 minutes, turning occasionally, until the skin is charred/wrinkled and the flesh is very soft.",
+      "Let cool 2-3 minutes, peel the skin, then flatten the flesh with a fork while keeping the stem on.",
+      "Beat 2 eggs with 1/4 tsp salt. Dip/soak the flattened eggplant in the egg.",
+      "Heat 2 tbsp oil in a pan over medium heat (about 1 minute). Fry the eggplant 2-3 minutes per side until golden brown. Drain and serve."
+    ],
     "ingredients": [
       {
         "name": "egg",
@@ -154,6 +168,12 @@ export const DISHES: Dish[] = [
     "dishCost": 47.9,
     "costPerServing": 23.95,
     "withRicePerServing": 27.95,
+    "steps": [
+      "Heat a pot over medium heat. Sauté garlic 30 seconds, then onion 1-2 minutes until soft and translucent.",
+      "Add sardines with their sauce and 1 1/2 cups water. Bring to a gentle boil, about 3-5 minutes.",
+      "Add misua and stir gently. Simmer 1-2 minutes only — misua cooks very fast.",
+      "Season with pepper or a pinch of salt if needed, turn off heat, and serve immediately (misua swells as it sits)."
+    ],
     "ingredients": [
       {
         "name": "sardines",
@@ -196,6 +216,12 @@ export const DISHES: Dish[] = [
     "dishCost": 40.62,
     "costPerServing": 20.31,
     "withRicePerServing": 24.31,
+    "steps": [
+      "Wash pechay and separate stems from leaves; cut into bite-size pieces.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds, then onion 1 minute until fragrant.",
+      "Add pechay stems first and stir-fry 1-2 minutes. Add leaves and cook 1-2 minutes more until just wilted but still bright green.",
+      "Season with salt (about 1/4 tsp) or a splash of fish sauce, toss 30 seconds, and serve."
+    ],
     "ingredients": [
       {
         "name": "pechay",
@@ -244,6 +270,12 @@ export const DISHES: Dish[] = [
     "dishCost": 47.89,
     "costPerServing": 23.94,
     "withRicePerServing": 27.94,
+    "steps": [
+      "Place eggs in a pot, cover with water, and bring to a boil over high heat (about 6-8 minutes). Boil 8-10 minutes for hard-boiled.",
+      "Cool eggs in tap water 2-3 minutes, then peel.",
+      "In the same pot over medium heat, combine soy sauce, vinegar, garlic, and a little water. Bring to a boil 1-2 minutes (do not stir vinegar before it boils).",
+      "Add peeled eggs and simmer 5-7 minutes, turning occasionally, until the sauce coats the eggs. Serve."
+    ],
     "ingredients": [
       {
         "name": "egg",
@@ -298,6 +330,12 @@ export const DISHES: Dish[] = [
     "dishCost": 35.62,
     "costPerServing": 17.81,
     "withRicePerServing": 21.81,
+    "steps": [
+      "Peel sayote, remove the seed, and slice into thin wedges.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds, then onion 1 minute, then tomato 1-2 minutes.",
+      "Add sayote and stir-fry 1 minute, then add 2-3 tbsp water and cover.",
+      "Cook 5-7 minutes until tender-crisp (a fork goes in easily but it still has a slight bite). Season with salt and serve."
+    ],
     "ingredients": [
       {
         "name": "sayote",
@@ -346,6 +384,12 @@ export const DISHES: Dish[] = [
     "dishCost": 75.82,
     "costPerServing": 37.91,
     "withRicePerServing": 41.91,
+    "steps": [
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute, then add ground meat.",
+      "Cook 5-7 minutes, breaking it up, until browned and no longer pink. Season lightly with salt; let cool 5 minutes.",
+      "Beat 2 eggs in a bowl, mix in the cooked giniling and diced potato (if using).",
+      "Heat 2 tbsp oil in a pan over medium-low heat. Fry mixture in portions, 2-3 minutes per side, until golden and set. Serve."
+    ],
     "ingredients": [
       {
         "name": "egg",
@@ -394,6 +438,12 @@ export const DISHES: Dish[] = [
     "dishCost": 22.05,
     "costPerServing": 11.03,
     "withRicePerServing": 15.03,
+    "steps": [
+      "Wash kangkong well and cut into 2-inch pieces, separating stems and leaves.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add soy sauce and vinegar; let it boil 1 minute without stirring.",
+      "Add kangkong stems and cook 1-2 minutes, then add leaves and toss 1-2 minutes more until just wilted. Serve right away."
+    ],
     "ingredients": [
       {
         "name": "kangkong",
@@ -436,6 +486,12 @@ export const DISHES: Dish[] = [
     "dishCost": 44.52,
     "costPerServing": 22.26,
     "withRicePerServing": 22.26,
+    "steps": [
+      "Rinse glutinous rice. In a pot, bring 3 cups water to a boil over medium-high heat (about 5 minutes).",
+      "Add rice and stir. Lower heat to medium-low and simmer 15-20 minutes, stirring every few minutes to prevent sticking.",
+      "Dissolve cocoa/tablea in a little hot water, then stir into the pot with sugar. Simmer 5-8 minutes more until thick and rice is fully soft.",
+      "Taste and adjust sweetness. Rest 2 minutes (it thickens more) and serve warm."
+    ],
     "ingredients": [
       {
         "name": "rice",
@@ -466,6 +522,12 @@ export const DISHES: Dish[] = [
     "dishCost": 31.62,
     "costPerServing": 15.81,
     "withRicePerServing": 15.81,
+    "steps": [
+      "Break up cold leftover rice with your hands so there are no clumps (cold rice fries best).",
+      "Heat 1 tbsp oil in a pan/wok over medium-high heat. Sauté minced garlic 30-45 seconds until light golden (don’t burn).",
+      "Add rice and stir-fry 3-4 minutes, pressing clumps apart, until heated through and lightly toasted.",
+      "Push rice to the side, add a little oil, crack in the egg and scramble 1-2 minutes. Mix into rice, season with salt, and serve."
+    ],
     "ingredients": [
       {
         "name": "rice",
@@ -508,6 +570,12 @@ export const DISHES: Dish[] = [
     "dishCost": 70.88,
     "costPerServing": 35.44,
     "withRicePerServing": 39.44,
+    "steps": [
+      "Combine chicken, soy sauce, vinegar, crushed garlic, and pepper in a pot. Marinate 10-15 minutes if you have time (optional).",
+      "Bring to a boil over medium-high heat (about 3-5 minutes). Do not stir until the vinegar has boiled.",
+      "Lower heat to medium-low, cover, and simmer 20-25 minutes until chicken is cooked through and tender.",
+      "Uncover and cook 5-8 minutes more to reduce the sauce to your liking. Serve with rice."
+    ],
     "ingredients": [
       {
         "name": "chicken",
@@ -550,6 +618,12 @@ export const DISHES: Dish[] = [
     "dishCost": 89.6,
     "costPerServing": 44.8,
     "withRicePerServing": 48.8,
+    "steps": [
+      "Heat 1 tbsp oil in a pot over medium heat. Sauté garlic 30 seconds, onion 1 minute, and ginger 1-2 minutes until fragrant.",
+      "Add chicken pieces and sauté 3-5 minutes until lightly seared on the outside.",
+      "Pour in 3-4 cups water, bring to a boil (5-7 minutes), then lower heat and simmer 15-20 minutes until chicken is tender.",
+      "Add sayote/papaya and cook 5 minutes. Add malunggay or leafy greens, simmer 1-2 minutes, season with salt/fish sauce, and serve."
+    ],
     "ingredients": [
       {
         "name": "chicken",
@@ -610,6 +684,12 @@ export const DISHES: Dish[] = [
     "dishCost": 133.1,
     "costPerServing": 66.55,
     "withRicePerServing": 70.55,
+    "steps": [
+      "Put pork in a pot with 5-6 cups water. Bring to a boil over high heat (8-10 minutes) and skim off gray scum.",
+      "Add onion and tomato, lower heat to medium, and simmer 40-50 minutes until pork is tender.",
+      "Stir in sinigang mix (start with half, then adjust). Simmer 2-3 minutes and taste the sourness/salt.",
+      "Add hardy vegetables (radish/sitaw) first for 3-5 minutes, then leafy greens for 1-2 minutes. Turn off heat and serve."
+    ],
     "ingredients": [
       {
         "name": "pork",
@@ -664,6 +744,12 @@ export const DISHES: Dish[] = [
     "dishCost": 95.18,
     "costPerServing": 47.59,
     "withRicePerServing": 51.59,
+    "steps": [
+      "Combine pork, soy sauce, vinegar, crushed garlic, bay leaf (optional), and pepper in a pot. Let sit 10 minutes if possible.",
+      "Bring to a boil over medium-high heat (3-5 minutes) without stirring so the vinegar cooks off.",
+      "Lower heat, cover, and simmer 35-45 minutes until pork is fork-tender, stirring occasionally.",
+      "Uncover and simmer 5-10 minutes to reduce sauce and let the pork brown slightly in its fat. Serve."
+    ],
     "ingredients": [
       {
         "name": "pork",
@@ -706,6 +792,12 @@ export const DISHES: Dish[] = [
     "dishCost": 79,
     "costPerServing": 39.5,
     "withRicePerServing": 43.5,
+    "steps": [
+      "Heat oil in a pot over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add kalabasa and a splash of water. Cover and cook 5 minutes to start softening.",
+      "Pour in coconut milk and bring to a gentle simmer (2-3 minutes). Do not boil hard or it may curdle.",
+      "Add sitaw and cook 5-7 minutes until both vegetables are tender. Season with salt, then serve."
+    ],
     "ingredients": [
       {
         "name": "kalabasa",
@@ -760,6 +852,12 @@ export const DISHES: Dish[] = [
     "dishCost": 67.7,
     "costPerServing": 33.85,
     "withRicePerServing": 37.85,
+    "steps": [
+      "Heat oil in a pot over medium heat. Sauté garlic 30 seconds, onion 1 minute, and tomato 2 minutes.",
+      "Add pork (if using) and cook 3-5 minutes until lightly browned.",
+      "Add hardy vegetables (kalabasa, sitaw) first with a splash of water and bagoong/seasoning. Cover and cook 5 minutes.",
+      "Add softer vegetables (eggplant, okra, ampalaya) and cook 5-7 minutes more until tender but not mushy. Serve."
+    ],
     "ingredients": [
       {
         "name": "kalabasa",
@@ -832,6 +930,12 @@ export const DISHES: Dish[] = [
     "dishCost": 63.62,
     "costPerServing": 31.81,
     "withRicePerServing": 35.81,
+    "steps": [
+      "Slice ampalaya thinly. To reduce bitterness, toss with 1 tsp salt, rest 5 minutes, then squeeze and rinse.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds, onion 1 minute, and tomato 1-2 minutes.",
+      "Add ampalaya and stir-fry 3-4 minutes until tender-crisp.",
+      "Pour in beaten egg and stir gently 1-2 minutes until just set. Season lightly and serve."
+    ],
     "ingredients": [
       {
         "name": "ampalaya",
@@ -886,6 +990,12 @@ export const DISHES: Dish[] = [
     "dishCost": 43.86,
     "costPerServing": 21.93,
     "withRicePerServing": 25.93,
+    "steps": [
+      "Slice repolyo into strips and rinse.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add repolyo and stir-fry 2 minutes over medium-high heat.",
+      "Add 1-2 tbsp water, cover 2-3 minutes until tender-crisp, season with salt/pepper, and serve."
+    ],
     "ingredients": [
       {
         "name": "repolyo",
@@ -934,6 +1044,12 @@ export const DISHES: Dish[] = [
     "dishCost": 41.32,
     "costPerServing": 20.66,
     "withRicePerServing": 24.66,
+    "steps": [
+      "Fry tofu cubes in a little oil over medium heat 3-4 minutes per side until golden; set aside.",
+      "In the same pan, sauté garlic 30 seconds and onion 1 minute.",
+      "Add togue and stir-fry on high heat 1-2 minutes to keep it crisp.",
+      "Return tofu, season with soy sauce/salt, toss 30-60 seconds, and serve immediately."
+    ],
     "ingredients": [
       {
         "name": "togue",
@@ -982,6 +1098,12 @@ export const DISHES: Dish[] = [
     "dishCost": 40.93,
     "costPerServing": 20.46,
     "withRicePerServing": 24.46,
+    "steps": [
+      "Cut tokwa into cubes. Fry in oil over medium heat 4-5 minutes, turning, until golden on most sides. Set aside.",
+      "In a pan, combine soy sauce, vinegar, garlic, and pepper. Bring to a boil 1-2 minutes without stirring.",
+      "Lower heat and simmer the sauce 2-3 minutes.",
+      "Add fried tokwa and toss 1-2 minutes to coat. Serve with rice."
+    ],
     "ingredients": [
       {
         "name": "tofu",
@@ -1030,6 +1152,12 @@ export const DISHES: Dish[] = [
     "dishCost": 31.66,
     "costPerServing": 15.83,
     "withRicePerServing": 19.83,
+    "steps": [
+      "Peel upo and slice into half-moons.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute, then tomato 1 minute.",
+      "Add upo and stir for 1 minute, then add 2-3 tbsp water.",
+      "Cover and cook 5-8 minutes until soft and translucent. Season with salt and serve."
+    ],
     "ingredients": [
       {
         "name": "upo",
@@ -1078,6 +1206,12 @@ export const DISHES: Dish[] = [
     "dishCost": 40.62,
     "costPerServing": 20.31,
     "withRicePerServing": 24.31,
+    "steps": [
+      "Cut sitaw into 2-inch pieces and wash.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add sitaw and stir-fry 1 minute, then add 2-3 tbsp water.",
+      "Cover and cook 5-7 minutes until tender-crisp. Season with salt or soy sauce and serve."
+    ],
     "ingredients": [
       {
         "name": "sitaw",
@@ -1120,6 +1254,12 @@ export const DISHES: Dish[] = [
     "dishCost": 37.35,
     "costPerServing": 18.68,
     "withRicePerServing": 22.68,
+    "steps": [
+      "Cut sitaw into 2-inch pieces.",
+      "Heat a pan over medium heat. Add soy sauce, vinegar, garlic, and a splash of water; boil 1-2 minutes.",
+      "Add sitaw and toss to coat.",
+      "Simmer 5-7 minutes until tender-crisp and sauce is slightly reduced. Serve."
+    ],
     "ingredients": [
       {
         "name": "sitaw",
@@ -1162,6 +1302,12 @@ export const DISHES: Dish[] = [
     "dishCost": 42.62,
     "costPerServing": 21.31,
     "withRicePerServing": 25.31,
+    "steps": [
+      "Wash okra and slice into rounds (or leave whole if preferred).",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add okra and stir-fry 2-3 minutes.",
+      "Add a splash of water, cook 2-3 minutes more until tender, season with salt, and serve."
+    ],
     "ingredients": [
       {
         "name": "okra",
@@ -1210,6 +1356,12 @@ export const DISHES: Dish[] = [
     "dishCost": 74.9,
     "costPerServing": 37.45,
     "withRicePerServing": 41.45,
+    "steps": [
+      "Slice puso ng saging thinly and soak in salted water 10 minutes to reduce bitterness; squeeze and drain.",
+      "Heat oil in a pot over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add puso ng saging and stir 1-2 minutes, then pour in coconut milk.",
+      "Bring to a gentle simmer and cook 10-15 minutes until tender. Season with salt and serve."
+    ],
     "ingredients": [
       {
         "name": "banana heart",
@@ -1264,6 +1416,12 @@ export const DISHES: Dish[] = [
     "dishCost": 66.5,
     "costPerServing": 33.25,
     "withRicePerServing": 37.25,
+    "steps": [
+      "Clean fish, make shallow slashes on both sides, and pat dry. Season with salt inside and out; rest 5 minutes.",
+      "Heat enough oil in a pan over medium heat (about 2 minutes) until hot but not smoking.",
+      "Fry fish 4-6 minutes per side until golden brown and crisp.",
+      "Drain on paper towel and serve with calamansi or vinegar dip."
+    ],
     "ingredients": [
       {
         "name": "galunggong",
@@ -1294,6 +1452,12 @@ export const DISHES: Dish[] = [
     "dishCost": 95.1,
     "costPerServing": 47.55,
     "withRicePerServing": 51.55,
+    "steps": [
+      "Bring 4-5 cups water to a boil in a pot over high heat (8-10 minutes). Add onion and tomato; simmer 3 minutes.",
+      "Add fish and simmer gently 5-7 minutes until cooked (don’t over-stir or fish breaks).",
+      "Stir in sinigang mix and taste; adjust sourness.",
+      "Add vegetables (radish first, leafy greens last) and cook 2-4 minutes. Serve hot."
+    ],
     "ingredients": [
       {
         "name": "galunggong",
@@ -1336,6 +1500,12 @@ export const DISHES: Dish[] = [
     "dishCost": 51.5,
     "costPerServing": 25.75,
     "withRicePerServing": 29.75,
+    "steps": [
+      "Clean and score tilapia on both sides. Rub with salt all over; rest 5-10 minutes, then pat dry.",
+      "Heat enough oil in a pan over medium heat until hot (about 2-3 minutes).",
+      "Fry 5-7 minutes per side until skin is crisp and golden and flesh flakes easily.",
+      "Drain excess oil and serve with dipping sauce."
+    ],
     "ingredients": [
       {
         "name": "tilapia",
@@ -1366,6 +1536,12 @@ export const DISHES: Dish[] = [
     "dishCost": 75.6,
     "costPerServing": 37.8,
     "withRicePerServing": 41.8,
+    "steps": [
+      "Arrange fish in a pot. Add garlic, ginger, a splash of water, and vinegar.",
+      "Season with salt and pepper. Do not stir yet.",
+      "Bring to a boil over medium heat (3-5 minutes), then lower heat and simmer 10-15 minutes until fish is cooked.",
+      "Taste the sauce and adjust seasoning. Serve with rice."
+    ],
     "ingredients": [
       {
         "name": "galunggong",
@@ -1414,6 +1590,12 @@ export const DISHES: Dish[] = [
     "dishCost": 32.1,
     "costPerServing": 16.05,
     "withRicePerServing": 20.05,
+    "steps": [
+      "Rinse tuyo lightly if very salty; pat dry.",
+      "Heat a little oil in a pan over medium heat. Fry tuyo 1-2 minutes per side until crisp and heated through.",
+      "Slice tomatoes (and onion if using) for the side.",
+      "Serve tuyo with fresh tomato on the side and rice."
+    ],
     "ingredients": [
       {
         "name": "tuyo",
@@ -1444,6 +1626,12 @@ export const DISHES: Dish[] = [
     "dishCost": 44.2,
     "costPerServing": 22.1,
     "withRicePerServing": 26.1,
+    "steps": [
+      "If tinapa needs heating, pan-warm or fry lightly over medium heat 1-2 minutes per side.",
+      "Slice tomatoes and onion.",
+      "Flake tinapa if desired, removing bones.",
+      "Serve with tomato/onion and rice."
+    ],
     "ingredients": [
       {
         "name": "tinapa",
@@ -1474,6 +1662,12 @@ export const DISHES: Dish[] = [
     "dishCost": 48.8,
     "costPerServing": 24.4,
     "withRicePerServing": 28.4,
+    "steps": [
+      "Heat a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add sardines with sauce and break fish gently. Simmer 2 minutes.",
+      "Add pechay stems for 1 minute, then leaves for 1-2 minutes until wilted.",
+      "Season with pepper/salt if needed and serve."
+    ],
     "ingredients": [
       {
         "name": "sardines",
@@ -1516,6 +1710,12 @@ export const DISHES: Dish[] = [
     "dishCost": 45.8,
     "costPerServing": 22.9,
     "withRicePerServing": 26.9,
+    "steps": [
+      "Heat a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add sardines with sauce and simmer 2 minutes.",
+      "Add sliced upo and 2 tbsp water. Cover and cook 5-7 minutes until upo is soft.",
+      "Taste, season if needed, and serve."
+    ],
     "ingredients": [
       {
         "name": "sardines",
@@ -1558,6 +1758,12 @@ export const DISHES: Dish[] = [
     "dishCost": 51.4,
     "costPerServing": 25.7,
     "withRicePerServing": 29.7,
+    "steps": [
+      "Drain sardines slightly and flake with a fork. Mix with beaten eggs and a pinch of salt/pepper.",
+      "Heat 1 tbsp oil in a pan over medium-low heat (about 1 minute).",
+      "Pour in the egg-sardine mixture and spread evenly.",
+      "Cook 2-3 minutes until bottom is set, flip carefully, cook 1-2 minutes more, then serve."
+    ],
     "ingredients": [
       {
         "name": "sardines",
@@ -1594,6 +1800,12 @@ export const DISHES: Dish[] = [
     "dishCost": 61.4,
     "costPerServing": 30.7,
     "withRicePerServing": 34.7,
+    "steps": [
+      "Drain canned tuna well and flake. Beat eggs with a pinch of salt and mix in tuna.",
+      "Heat 1 tbsp oil in a pan over medium-low heat.",
+      "Pour mixture into the pan and cook 2-3 minutes until the edges set.",
+      "Flip and cook 1-2 minutes more until cooked through. Serve."
+    ],
     "ingredients": [
       {
         "name": "tuna",
@@ -1630,6 +1842,12 @@ export const DISHES: Dish[] = [
     "dishCost": 61.8,
     "costPerServing": 30.9,
     "withRicePerServing": 34.9,
+    "steps": [
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add drained tuna and stir 1-2 minutes.",
+      "Add sliced repolyo and stir-fry 2-3 minutes; add a splash of water if dry.",
+      "Cover 2 minutes until tender-crisp, season to taste, and serve."
+    ],
     "ingredients": [
       {
         "name": "tuna",
@@ -1672,6 +1890,12 @@ export const DISHES: Dish[] = [
     "dishCost": 76,
     "costPerServing": 38,
     "withRicePerServing": 42,
+    "steps": [
+      "Peel and dice potato into small cubes.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1-2 minutes.",
+      "Add potatoes and 2-3 tbsp water; cover and cook 5-7 minutes until almost tender.",
+      "Add corned beef, break it up, and cook 3-4 minutes until potatoes are soft and beef is heated through. Serve."
+    ],
     "ingredients": [
       {
         "name": "corned beef",
@@ -1714,6 +1938,12 @@ export const DISHES: Dish[] = [
     "dishCost": 45.42,
     "costPerServing": 22.71,
     "withRicePerServing": 26.71,
+    "steps": [
+      "Slice tomatoes (and onion if using). Beat eggs with a pinch of salt.",
+      "Heat 1 tbsp oil in a pan over medium heat. Sauté onion 1 minute, then tomato 1-2 minutes until soft.",
+      "Lower heat to medium-low and pour in beaten eggs.",
+      "Stir gently 1-2 minutes until softly set. Remove from heat (eggs keep cooking) and serve."
+    ],
     "ingredients": [
       {
         "name": "egg",
@@ -1756,6 +1986,12 @@ export const DISHES: Dish[] = [
     "dishCost": 48.3,
     "costPerServing": 24.15,
     "withRicePerServing": 28.15,
+    "steps": [
+      "Slice hotdogs on the bias.",
+      "Heat a little oil in a pan over medium heat. Fry hotdogs 2-3 minutes until lightly browned. Set aside or push to side.",
+      "Crack eggs into the pan (or beat first) and cook 1-2 minutes to your preferred doneness.",
+      "Season lightly and serve together with rice."
+    ],
     "ingredients": [
       {
         "name": "hotdog",
@@ -1786,6 +2022,12 @@ export const DISHES: Dish[] = [
     "dishCost": 103.5,
     "costPerServing": 51.75,
     "withRicePerServing": 55.75,
+    "steps": [
+      "Dice potato into small cubes. Heat oil in a pan over medium heat and sauté garlic 30 seconds and onion 1 minute.",
+      "Add ground pork and cook 5-7 minutes, breaking it up, until browned.",
+      "Add potato and a splash of water (and tomato sauce if using). Cover and simmer 8-10 minutes until potato is tender.",
+      "Season with salt/pepper, cook 1-2 minutes more to reduce liquid, and serve."
+    ],
     "ingredients": [
       {
         "name": "ground pork",
@@ -1840,6 +2082,12 @@ export const DISHES: Dish[] = [
     "dishCost": 120.6,
     "costPerServing": 60.3,
     "withRicePerServing": 64.3,
+    "steps": [
+      "Heat oil in a pot/pan over medium heat. Sauté garlic 30 seconds and onion 1 minute.",
+      "Add chicken and cook 3-5 minutes until lightly browned.",
+      "Add tomato sauce and a little water. Bring to a simmer, cover, and cook 15-20 minutes until chicken is tender.",
+      "Add potato and carrot; simmer 8-10 minutes more until vegetables are tender. Season and serve."
+    ],
     "ingredients": [
       {
         "name": "chicken",
@@ -1894,6 +2142,12 @@ export const DISHES: Dish[] = [
     "dishCost": 73.62,
     "costPerServing": 36.81,
     "withRicePerServing": 36.81,
+    "steps": [
+      "Soak sotanghon in room-temp water 5-10 minutes until pliable, then drain and cut shorter if needed.",
+      "Heat oil in a pan over medium heat. Sauté garlic 30 seconds and onion 1 minute. Add chicken/protein and cook 3-4 minutes.",
+      "Pour in 1-1 1/2 cups water/broth and season (soy sauce/salt). Bring to a boil.",
+      "Add sotanghon and cook 2-4 minutes, tossing, until noodles absorb the liquid and turn glassy. Serve."
+    ],
     "ingredients": [
       {
         "name": "sotanghon",
@@ -1954,6 +2208,12 @@ export const DISHES: Dish[] = [
     "dishCost": 96.45,
     "costPerServing": 48.22,
     "withRicePerServing": 48.22,
+    "steps": [
+      "Prepare vegetables and protein. Heat oil in a pan over medium heat; sauté garlic 30 seconds and onion 1 minute.",
+      "Add protein/vegetables and stir-fry 2-3 minutes.",
+      "Pour in about 1 1/2 cups water and season (soy sauce/oyster sauce). Bring to a boil.",
+      "Add pancit canton noodles, toss and cook 3-5 minutes until noodles are tender and liquid is mostly absorbed. Serve with calamansi."
+    ],
     "ingredients": [
       {
         "name": "pancit canton noodles",
@@ -2020,6 +2280,12 @@ export const DISHES: Dish[] = [
     "dishCost": 48,
     "costPerServing": 24,
     "withRicePerServing": 24,
+    "steps": [
+      "Bring 2 cups water to a boil in a pot (about 3-5 minutes).",
+      "Add noodles and cook 2 minutes, loosening them.",
+      "Add seasoning packet and pechay; cook 1 minute more.",
+      "Drop in the egg and simmer 1-2 minutes (or stir for an egg-drop style). Serve hot."
+    ],
     "ingredients": [
       {
         "name": "instant noodles",
@@ -2050,6 +2316,12 @@ export const DISHES: Dish[] = [
     "dishCost": 29.4,
     "costPerServing": 14.7,
     "withRicePerServing": 14.7,
+    "steps": [
+      "Rinse rice. In a pot bring 4-5 cups water to a boil over medium-high heat.",
+      "Add rice, lower heat to medium-low, and simmer 25-30 minutes, stirring every 5 minutes so it doesn’t stick.",
+      "When thick and porridge-like, season with salt. Add a hard-boiled egg (or crack an egg in and stir 1-2 minutes to cook).",
+      "Adjust thickness with hot water if needed and serve hot."
+    ],
     "ingredients": [
       {
         "name": "rice",
@@ -2098,6 +2370,12 @@ export const DISHES: Dish[] = [
     "dishCost": 56.6,
     "costPerServing": 28.3,
     "withRicePerServing": 28.3,
+    "steps": [
+      "Heat oil in a pot over medium heat. Sauté garlic 30 seconds, onion 1 minute, and ginger 1-2 minutes.",
+      "Add chicken pieces and sauté 3-4 minutes until lightly seared.",
+      "Add rinsed rice and 4-5 cups water. Bring to a boil, then simmer 25-30 minutes, stirring occasionally, until rice is soft and thick.",
+      "Season with fish sauce/salt. Add egg if using and simmer 2-3 minutes. Serve hot."
+    ],
     "ingredients": [
       {
         "name": "rice",
@@ -2152,6 +2430,12 @@ export const DISHES: Dish[] = [
     "dishCost": 36,
     "costPerServing": 18,
     "withRicePerServing": 18,
+    "steps": [
+      "Peel saba bananas and cut in halves if large.",
+      "Place in a pot with enough water to cover. Bring to a boil over medium-high heat (5-7 minutes).",
+      "Lower heat and simmer 10-15 minutes until tender when pierced with a fork.",
+      "Drain (or keep a little water) and serve warm."
+    ],
     "ingredients": [
       {
         "name": "saba banana",
@@ -2170,6 +2454,12 @@ export const DISHES: Dish[] = [
     "dishCost": 30,
     "costPerServing": 15,
     "withRicePerServing": 15,
+    "steps": [
+      "Wash kamote and peel if desired; cut into even chunks.",
+      "Place in a pot, cover with water, and add a pinch of salt.",
+      "Bring to a boil (5-8 minutes), then lower heat and simmer 12-20 minutes until fork-tender.",
+      "Drain and serve."
+    ],
     "ingredients": [
       {
         "name": "kamote",
@@ -2188,6 +2478,12 @@ export const DISHES: Dish[] = [
     "dishCost": 43.48,
     "costPerServing": 21.74,
     "withRicePerServing": 21.74,
+    "steps": [
+      "Hard-boil egg (boil 8-10 minutes), cool, peel, and slice or mash.",
+      "Season egg with a pinch of salt and pepper.",
+      "Slice pandesal open and fill with egg (add tomato or spread if you like).",
+      "Serve as is or toast the pandesal lightly for 1-2 minutes."
+    ],
     "ingredients": [
       {
         "name": "pandesal",
@@ -2224,6 +2520,12 @@ export const DISHES: Dish[] = [
     "dishCost": 73.4,
     "costPerServing": 36.7,
     "withRicePerServing": 36.7,
+    "steps": [
+      "Bring 2 cups water to a gentle boil in a pot. Add saba slices and cook 5 minutes.",
+      "Add bilo-bilo (glutinous rice balls) and simmer 5-8 minutes until they float and are cooked through.",
+      "Pour in coconut milk and add sugar. Simmer gently 5-8 minutes, stirring occasionally (don’t hard-boil).",
+      "Cook until sauce thickens slightly and saba is tender. Serve warm."
+    ],
     "ingredients": [
       {
         "name": "glutinous rice",

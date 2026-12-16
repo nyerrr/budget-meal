@@ -1,119 +1,207 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, Divider } from '@/components/ui';
+import { useMemo, useState } from 'react';
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Badge,
+  Button,
+  Card,
+  Divider,
+  EmptyState,
+  InteractivePressable,
+  StateBanner,
+} from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { duration, peso } from '@/lib/format';
 import { dayLabel, mealLabel } from '@/lib/labels';
 import { budgetStatus, dishOf, slotCost, swapOptions } from '@/lib/plan';
-import { colors, radius, spacing, tap } from '@/theme';
+import { colors, layout, radius, spacing, tabularNums, tap, typography } from '@/theme';
 
 export default function PlanScreen() {
+  const insets = useSafeAreaInsets();
   const { plan, budget, ownedSet, equipmentSet, build, swap } = usePlan();
   const [editing, setEditing] = useState<{ day: number; meal: number } | null>(null);
+  const [swapQuery, setSwapQuery] = useState('');
+  const [swapSearchFocused, setSwapSearchFocused] = useState(false);
+
+  const allSwapOptions = useMemo(() => {
+    if (!plan || !editing) return [];
+    return swapOptions(plan, editing.day, editing.meal, ownedSet, equipmentSet);
+  }, [plan, editing, ownedSet, equipmentSet]);
+
+  const filteredSwapOptions = useMemo(() => {
+    const q = swapQuery.trim().toLowerCase();
+    if (!q) return allSwapOptions;
+    return allSwapOptions.filter((item) => item.dish.name.toLowerCase().includes(q));
+  }, [allSwapOptions, swapQuery]);
 
   if (!plan) {
     return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>No plan yet</Text>
-        <Text style={styles.emptyText}>Pick your budget, days and meals first.</Text>
-        <Button label="Back to budget" onPress={() => router.replace('/')} />
-      </View>
+      <EmptyState
+        title="No meal plan yet"
+        message="Pick your budget, days, and meals first to build a meal plan."
+        actionLabel="Start planning"
+        onAction={() => router.replace('/')}
+      />
     );
   }
 
   const status = budgetStatus(plan, budget, ownedSet);
+  const closeSwapModal = () => {
+    setEditing(null);
+    setSwapQuery('');
+    setSwapSearchFocused(false);
+  };
 
   return (
     <View style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.screen}>
-        <Card style={styles.summary}>
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Total cost</Text>
-            <Text style={styles.summaryValue}>{peso(status.total)}</Text>
-          </View>
-          <View style={styles.track}>
-            <View
-              style={[
-                styles.fill,
-                { width: `${status.usedRatio * 100}%` },
-                status.over && styles.fillOver,
-              ]}
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, spacing.xl) + spacing.lg },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          <Card style={styles.summary}>
+            <View style={styles.summaryTop}>
+              <View style={styles.summaryTotalWrap}>
+                <Text style={styles.summaryOverline}>ESTIMATED PLAN TOTAL</Text>
+                <Text style={styles.summaryHero}>{peso(status.total)}</Text>
+                <Text style={styles.summarySub}>
+                  of {peso(status.budget)} budget ? {plan.people}{' '}
+                  {plan.people === 1 ? 'person' : 'people'}
+                </Text>
+              </View>
+              <Badge
+                label={status.over ? 'Over budget' : 'Within budget'}
+                tone={status.over ? 'danger' : 'sage'}
+              />
+            </View>
+
+            <View style={styles.track}>
+              <View
+                style={[
+                  styles.fill,
+                  { width: `${status.usedRatio * 100}%` },
+                  status.over && styles.fillOver,
+                ]}
+              />
+            </View>
+
+            <View style={styles.summaryFooter}>
+              <Text style={[styles.remaining, status.over && styles.remainingOver]}>
+                {status.over
+                  ? `Over by ${peso(Math.abs(status.remaining))}`
+                  : `${peso(status.remaining)} remaining`}
+              </Text>
+              {status.saved > 0.01 ? (
+                <Badge label={`Saved ${peso(status.saved)}`} tone="sage" />
+              ) : null}
+            </View>
+          </Card>
+
+          <View style={styles.quickActions}>
+            <Button
+              label="Shopping list"
+              size="md"
+              style={styles.quickActionBtn}
+              onPress={() => router.push('/shopping')}
+            />
+            <Button
+              label="Shuffle plan"
+              variant="secondary"
+              size="md"
+              style={styles.quickActionBtn}
+              onPress={() => build()}
             />
           </View>
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Budget</Text>
-            <Text style={styles.summaryValue}>{peso(status.budget)}</Text>
-          </View>
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>People</Text>
-            <Text style={styles.summaryValue}>{plan.people}</Text>
-          </View>
-          <Text style={[styles.remaining, status.over && styles.remainingOver]}>
-            {status.over
-              ? `Over by ${peso(Math.abs(status.remaining))}`
-              : `Left: ${peso(status.remaining)}`}
-          </Text>
-          {status.saved > 0.01 ? (
-            <Text style={styles.saved}>
-              Saved from your pantry: {peso(status.saved)}
-            </Text>
-          ) : null}
-        </Card>
 
-        {plan.grid.map((row, day) => {
-          const dayTotal = row.reduce(
-            (sum, _name, meal) => sum + slotCost(dishOf(plan, day, meal), plan.people, ownedSet),
-            0,
-          );
-          return (
-            <Card key={day} style={styles.dayCard}>
-              <View style={styles.dayHeader}>
-                <Text style={styles.dayTitle}>{dayLabel(day)}</Text>
-                <Text style={styles.dayTotal}>{peso(dayTotal)}</Text>
-              </View>
-              {row.map((name, meal) => {
-                const dish = dishOf(plan, day, meal);
-                const cost = slotCost(dish, plan.people, ownedSet);
-                return (
-                  <Pressable
-                    key={meal}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${mealLabel(meal, plan.mealsPerDay)}: ${dish.name}, ${peso(
-                      cost,
-                    )}. Tap to swap.`}
-                    onPress={() => setEditing({ day, meal })}
-                    style={({ pressed }) => [styles.meal, pressed && styles.pressed]}
-                  >
-                    <View style={styles.mealText}>
-                      <Text style={styles.mealLabel}>{mealLabel(meal, plan.mealsPerDay)}</Text>
-                      <Text style={styles.dishName}>{dish.name}</Text>
-                      <Text style={styles.meta}>
-                        {duration(dish.cookMinutes)} · {dish.equipment}
-                      </Text>
-                    </View>
-                    <View style={styles.mealRight}>
-                      <Text style={styles.cost}>{peso(cost)}</Text>
-                      <Pressable
-                        hitSlop={10}
-                        accessibilityRole="link"
-                        accessibilityLabel={`${dish.name} recipe`}
-                        onPress={() =>
-                          router.push({ pathname: '/dish/[name]', params: { name: dish.name } })
-                        }
+          {plan.grid.map((row, day) => {
+            const dayTotal = row.reduce(
+              (sum, _name, meal) => sum + slotCost(dishOf(plan, day, meal), plan.people, ownedSet),
+              0,
+            );
+            return (
+              <Card key={day} style={styles.dayCard}>
+                <View style={styles.dayHeader}>
+                  <Badge label={dayLabel(day)} tone="brand" />
+                  <Text style={styles.dayTotal}>{peso(dayTotal)}</Text>
+                </View>
+
+                {row.map((_name, meal) => {
+                  const dish = dishOf(plan, day, meal);
+                  const cost = slotCost(dish, plan.people, ownedSet);
+                  return (
+                    <View
+                      key={meal}
+                      style={[styles.mealRow, meal === 0 && styles.mealRowFirst]}
+                    >
+                      <InteractivePressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${mealLabel(meal, plan.mealsPerDay)}: ${dish.name}, ${peso(
+                          cost,
+                        )}. Tap to swap.`}
+                        onPress={() => setEditing({ day, meal })}
+                        containerStyle={styles.mealMainWrap}
+                        style={({ hovered }) => [
+                          styles.mealMain,
+                          hovered && styles.mealMainHover,
+                        ]}
                       >
-                        <Text style={styles.link}>Recipe</Text>
-                      </Pressable>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </Card>
-          );
-        })}
+                        <Text style={styles.mealLabel}>
+                          {mealLabel(meal, plan.mealsPerDay)}
+                        </Text>
+                        <Text style={styles.dishName} numberOfLines={2}>
+                          {dish.name}
+                        </Text>
+                        <Text style={styles.meta}>
+                          {duration(dish.cookMinutes)} ? {dish.equipment} ? Tap to swap
+                        </Text>
+                      </InteractivePressable>
 
-        <Button label="View shopping list" onPress={() => router.push('/shopping')} />
-        <Button label="New plan" variant="secondary" onPress={() => build()} />
+                      <View style={styles.mealRight}>
+                        <Text style={styles.cost}>{peso(cost)}</Text>
+                        <InteractivePressable
+                          hitSlop={4}
+                          accessibilityRole="link"
+                          accessibilityLabel={`${dish.name} recipe`}
+                          onPress={() =>
+                            router.push({ pathname: '/dish/[name]', params: { name: dish.name } })
+                          }
+                          style={({ hovered }) => [
+                            styles.recipeBtn,
+                            hovered && styles.recipeBtnHover,
+                          ]}
+                        >
+                          <Text style={styles.recipeBtnText}>Recipe</Text>
+                        </InteractivePressable>
+                      </View>
+                    </View>
+                  );
+                })}
+              </Card>
+            );
+          })}
+
+          <View style={styles.bottomActions}>
+            <Button label="View shopping list" onPress={() => router.push('/shopping')} />
+            <Button
+              label="Edit pantry items"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
+            />
+          </View>
+        </View>
       </ScrollView>
 
       {editing ? (
@@ -121,58 +209,110 @@ export default function PlanScreen() {
           visible
           transparent
           animationType="slide"
-          onRequestClose={() => setEditing(null)}
+          onRequestClose={closeSwapModal}
         >
           <View style={styles.backdrop}>
             <Pressable
               style={styles.backdropFill}
               accessibilityLabel="Close the list"
-              onPress={() => setEditing(null)}
+              onPress={closeSwapModal}
             />
-            <View style={styles.sheet}>
+            <View
+              style={[
+                styles.sheet,
+                { paddingBottom: Math.max(insets.bottom, spacing.lg) },
+              ]}
+            >
               <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>
-                  Swap {mealLabel(editing.meal, plan.mealsPerDay)} · {dayLabel(editing.day)}
-                </Text>
-                <Pressable hitSlop={10} onPress={() => setEditing(null)}>
-                  <Text style={styles.link}>Close</Text>
-                </Pressable>
+                <View style={styles.sheetTitleWrap}>
+                  <Text style={styles.sheetOverline}>
+                    {dayLabel(editing.day)} ? {mealLabel(editing.meal, plan.mealsPerDay)}
+                  </Text>
+                  <Text style={styles.sheetTitle}>Choose another dish</Text>
+                </View>
+                <Button
+                  label="Close"
+                  variant="secondary"
+                  size="md"
+                  onPress={closeSwapModal}
+                />
               </View>
-              <Divider />
+
+              <View
+                style={[styles.swapSearchWrap, swapSearchFocused && styles.swapSearchFocused]}
+              >
+                <TextInput
+                  style={styles.swapSearch}
+                  value={swapQuery}
+                  onChangeText={setSwapQuery}
+                  onFocus={() => setSwapSearchFocused(true)}
+                  onBlur={() => setSwapSearchFocused(false)}
+                  placeholder="Filter dishes..."
+                  placeholderTextColor={colors.muted}
+                  autoCorrect={false}
+                  accessibilityLabel="Filter dishes"
+                />
+                {swapQuery.length > 0 ? (
+                  <Button
+                    label="Clear"
+                    variant="ghost"
+                    size="md"
+                    onPress={() => setSwapQuery('')}
+                  />
+                ) : null}
+              </View>
+
+              <Divider style={styles.sheetDivider} />
+
               <FlatList
-                data={swapOptions(plan, editing.day, editing.meal, ownedSet, equipmentSet)}
+                data={filteredSwapOptions}
                 keyExtractor={(item) => item.dish.name}
                 initialNumToRender={12}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                  <View style={styles.emptySwapWrap}>
+                    <StateBanner
+                      title="No matching dishes"
+                      message={`No dishes match "${swapQuery}".`}
+                      actionLabel="Clear filter"
+                      onAction={() => setSwapQuery('')}
+                    />
+                  </View>
+                }
                 renderItem={({ item }) => (
-                  <Pressable
+                  <InteractivePressable
                     accessibilityRole="button"
                     accessibilityLabel={`${item.dish.name}, ${peso(item.cost)}`}
                     onPress={() => {
                       swap(editing.day, editing.meal, item.dish.name);
-                      setEditing(null);
+                      closeSwapModal();
                     }}
-                    style={({ pressed }) => [
+                    style={({ hovered }) => [
                       styles.option,
+                      hovered && !item.isCurrent && styles.optionHover,
                       item.isCurrent && styles.optionCurrent,
-                      pressed && styles.pressed,
                     ]}
                   >
                     <View style={styles.optionText}>
-                      <Text style={styles.optionName}>{item.dish.name}</Text>
-                      <Text style={styles.meta}>
-                        {duration(item.dish.cookMinutes)} · {item.dish.equipment}
-                        {item.isCurrent ? ' · current' : ''}
+                      <View style={styles.optionNameRow}>
+                        <Text style={styles.optionName}>{item.dish.name}</Text>
+                        {item.isCurrent ? <Badge label="Current" tone="brand" /> : null}
+                      </View>
+                      <Text style={styles.optionMeta}>
+                        {duration(item.dish.cookMinutes)} ? {item.dish.equipment}
                       </Text>
                     </View>
                     <View style={styles.optionRight}>
                       <Text style={styles.cost}>{peso(item.cost)}</Text>
-                      {item.isCurrent ? null : (
-                        <Text style={[styles.delta, item.delta > 0 ? styles.deltaUp : styles.deltaDown]}>
-                          {item.delta > 0 ? `+${peso(item.delta)}` : peso(item.delta)}
-                        </Text>
+                      {item.isCurrent || Math.abs(item.delta) < 0.01 ? null : (
+                        <Badge
+                          label={item.delta > 0 ? `+${peso(item.delta)}` : peso(item.delta)}
+                          tone={item.delta > 0 ? 'danger' : 'sage'}
+                        />
                       )}
                     </View>
-                  </Pressable>
+                  </InteractivePressable>
                 )}
               />
             </View>
@@ -184,77 +324,86 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xl * 2,
-    gap: spacing.md,
-  },
-  empty: {
+  flex: {
     flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-    gap: spacing.md,
+    backgroundColor: colors.bg,
   },
-  emptyTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: colors.muted,
-    lineHeight: 22,
-  },
-  summary: {
-    backgroundColor: colors.brandSoft,
-    borderColor: colors.brandSoft,
-    gap: spacing.sm,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
     alignItems: 'center',
   },
-  summaryLabel: {
-    fontSize: 16,
-    color: colors.brandDark,
+  container: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    gap: spacing.lg,
   },
-  summaryValue: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.brandDark,
+  summary: {
+    gap: spacing.md,
+  },
+  summaryTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  summaryTotalWrap: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  summaryOverline: {
+    ...typography.overline,
+    color: colors.muted,
+  },
+  summaryHero: {
+    ...typography.display,
+    color: colors.text,
+    ...tabularNums,
+  },
+  summarySub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    ...tabularNums,
   },
   track: {
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#dcfce7',
+    height: 6,
+    borderRadius: radius.xs,
+    backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
-    marginVertical: spacing.xs,
   },
   fill: {
     height: '100%',
-    borderRadius: 5,
-    backgroundColor: colors.brand,
+    borderRadius: radius.xs,
+    backgroundColor: colors.sage,
   },
   fillOver: {
     backgroundColor: colors.danger,
   },
+  summaryFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
   remaining: {
-    fontSize: 15,
+    ...typography.caption,
     fontWeight: '700',
-    color: colors.brandDark,
+    color: colors.sageDark,
+    ...tabularNums,
   },
   remainingOver: {
     color: colors.danger,
   },
-  saved: {
-    fontSize: 14,
-    color: colors.brandDark,
+  quickActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  quickActionBtn: {
+    flex: 1,
   },
   dayCard: {
     gap: spacing.xs,
-    paddingVertical: spacing.md,
   },
   dayHeader: {
     flexDirection: 'row',
@@ -262,98 +411,159 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.xs,
   },
-  dayTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-  },
   dayTotal: {
-    fontSize: 15,
-    color: colors.muted,
+    ...typography.body,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    ...tabularNums,
   },
-  meal: {
+  mealRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: tap.minHeight + 12,
-    paddingVertical: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,
+    paddingVertical: spacing.sm,
     gap: spacing.md,
   },
-  pressed: {
-    opacity: 0.7,
+  mealRowFirst: {
+    borderTopWidth: 0,
   },
-  mealText: {
+  mealMainWrap: {
     flex: 1,
+  },
+  mealMain: {
+    minHeight: tap.minHeight,
+    justifyContent: 'center',
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radius.sm,
     gap: 2,
   },
+  mealMainHover: {
+    backgroundColor: colors.surfaceHover,
+  },
   mealLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    color: colors.muted,
+    ...typography.overline,
+    color: colors.brand,
   },
   dishName: {
-    fontSize: 17,
-    fontWeight: '600',
+    ...typography.h3,
     color: colors.text,
   },
   meta: {
-    fontSize: 13,
+    ...typography.caption,
     color: colors.muted,
+    textTransform: 'capitalize',
   },
   mealRight: {
     alignItems: 'flex-end',
-    gap: 4,
+    gap: spacing.xs,
   },
   cost: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
     color: colors.text,
+    ...tabularNums,
   },
-  link: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.brand,
+  recipeBtn: {
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.xs,
+  },
+  recipeBtnHover: {
+    backgroundColor: colors.surfaceHover,
+  },
+  recipeBtnText: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  bottomActions: {
+    gap: spacing.sm,
   },
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: colors.backdrop,
   },
   backdropFill: {
     flex: 1,
   },
   sheet: {
-    maxHeight: '85%',
-    backgroundColor: colors.bg,
+    maxHeight: '86%',
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    padding: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
   },
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.md,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  sheetTitleWrap: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  sheetOverline: {
+    ...typography.overline,
+    color: colors.brand,
   },
   sheetTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '700',
+    ...typography.h2,
     color: colors.text,
+  },
+  swapSearchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: tap.minHeight,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.xs,
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  swapSearchFocused: {
+    borderWidth: 2,
+    borderColor: colors.focusRing,
+  },
+  swapSearch: {
+    flex: 1,
+    ...typography.body,
+    color: colors.text,
+    minHeight: 40,
+  },
+  sheetDivider: {
+    marginVertical: 0,
+    marginBottom: spacing.xs,
+  },
+  emptySwapWrap: {
+    paddingVertical: spacing.lg,
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: tap.minHeight + 12,
     paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+    borderRadius: radius.xs,
     gap: spacing.md,
+  },
+  optionHover: {
+    backgroundColor: colors.surfaceHover,
   },
   optionCurrent: {
     backgroundColor: colors.brandSoft,
@@ -362,23 +572,23 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  optionNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
   optionName: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.h3,
     color: colors.text,
+  },
+  optionMeta: {
+    ...typography.caption,
+    color: colors.muted,
+    textTransform: 'capitalize',
   },
   optionRight: {
     alignItems: 'flex-end',
-    gap: 2,
-  },
-  delta: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  deltaUp: {
-    color: colors.danger,
-  },
-  deltaDown: {
-    color: colors.brand,
+    gap: spacing.xs,
   },
 });

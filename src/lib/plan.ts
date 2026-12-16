@@ -6,6 +6,7 @@ export type PlanInput = {
   days: number;
   mealsPerDay: number;
   /** How many people eat each meal. Defaults to 1. */
+
   people?: number;
   /** Ingredients the user already has; their cost is not charged to the plan. */
   pantry?: Pantry;
