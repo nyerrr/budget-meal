@@ -68,10 +68,10 @@ const DISHES: Dish[] = [
   },
   { name: 'Tortang talong', category: 'Itlog', perServing: 25, kcal: 509, tint: '#DDE5CF', image: require('../../assets/images/foods/Tortang-talong-3.png'), zoom: 1.15 },
   { name: 'Sinigang na galunggong', category: 'Isda', perServing: 52, kcal: 423, tint: '#D8E6EA', image: require('../../assets/images/foods/sinigang na galunggong.png'), zoom: 1.15 },
-  { name: 'Ginisang togue with tofu', category: 'Gulay', perServing: 25, kcal: 505, tint: '#E6E3C8' },
-  { name: 'Tinolang manok', category: 'Karne', perServing: 49, kcal: 608, tint: '#F0E0C4' },
-  { name: 'Ginisang ampalaya with egg', category: 'Itlog', perServing: 36, kcal: 460, tint: '#DCE8D2' },
-  { name: 'Ginisang sardinas with pechay', category: 'Isda', perServing: 28, kcal: 477, tint: '#D9E3E8' },
+  { name: 'Ginisang togue with tofu', category: 'Gulay', perServing: 25, kcal: 505, tint: '#E6E3C8', image: require('../../assets/images/foods/Ginisang-Togue-with-Tofu-.jpg'), zoom: 1.15 },
+  { name: 'Tinolang manok', category: 'Karne', perServing: 49, kcal: 608, tint: '#F0E0C4', image: require('../../assets/images/foods/tinolang manok.avif'), zoom: 1.15 },
+  { name: 'Ginisang ampalaya with egg', category: 'Itlog', perServing: 36, kcal: 460, tint: '#DCE8D2', image: require('../../assets/images/foods/ginisang amplaya.jfif'), zoom: 1.15 }, // eslint-disable-line @typescript-eslint/no-require-imports
+  { name: 'Ginisang sardinas with pechay', category: 'Isda', perServing: 28, kcal: 477, tint: '#D9E3E8', image: require('../../assets/images/foods/ginisang sardinas with pechay.webp'), zoom: 1.15 },
 ];
 
 export default function DashboardScreen() {
