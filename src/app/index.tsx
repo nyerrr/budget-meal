@@ -1,18 +1,21 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import {
   Image,
   ImageSourcePropType,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePlan } from '@/context/plan';
+import { InteractivePressable } from '@/components/ui';
+import { planTotal } from '@/lib/plan';
+import { pesoShort } from '@/lib/format';
+
 import { colors } from '@/theme';
 
 const C = {
@@ -30,6 +33,14 @@ const peso = (n: number) =>
 
 const CATEGORIES = ['All', 'Gulay', 'Isda', 'Karne', 'Itlog'] as const;
 type Category = (typeof CATEGORIES)[number];
+
+const CATEGORY_ICONS = {
+  All: 'view-grid-outline',
+  Gulay: 'leaf',
+  Isda: 'fish',
+  Karne: 'food-drumstick-outline',
+  Itlog: 'egg-outline',
+} as const satisfies Record<Category, ComponentProps<typeof MaterialCommunityIcons>['name']>;
 
 type Dish = {
   name: string;
@@ -75,11 +86,14 @@ const DISHES: Dish[] = [
 ];
 
 export default function DashboardScreen() {
-  const { budget, days, people, mealsPerDay, plan } = usePlan();
+  const { budget, days, people, mealsPerDay, plan, ownedSet, clearPlan } = usePlan();
   const [category, setCategory] = useState<Category>('All');
 
-  const meals = days * mealsPerDay;
-  const servings = meals * people;
+  const activeDays = plan?.days ?? days;
+  const activePeople = plan?.people ?? people;
+  const activeMealsPerDay = plan?.mealsPerDay ?? mealsPerDay;
+  const meals = activeDays * activeMealsPerDay;
+  const servings = meals * activePeople;
   const perMeal = servings > 0 ? budget / servings : 0;
   const shown = DISHES.filter((d) => category === 'All' || d.category === category);
 
@@ -105,20 +119,52 @@ export default function DashboardScreen() {
               <Text style={s.bannerLabel}>Your budget</Text>
               <Text style={s.bannerAmount}>{peso(budget)}</Text>
               <Text style={s.bannerMeta}>
-                {days} {days === 1 ? 'day' : 'days'} · {people} {people === 1 ? 'person' : 'people'}
+                {activeDays} {activeDays === 1 ? 'day' : 'days'} · {activePeople} {activePeople === 1 ? 'person' : 'people'}
               </Text>
               <Text style={s.bannerMeta}>
                 {meals} meals · ~{peso(perMeal)} each
               </Text>
-              <Pressable
+              <InteractivePressable
                 accessibilityRole="button"
+                accessibilityLabel="Edit budget"
                 onPress={() => router.push('/budget')}
-                style={({ pressed }) => [s.bannerButton, pressed && s.pressed]}
+                style={s.bannerButton}
               >
                 <Text style={s.bannerButtonText}>Edit budget</Text>
-              </Pressable>
+              </InteractivePressable>
             </View>
           </View>
+
+          {plan ? (
+            <View style={s.savedPlanRow}>
+              <InteractivePressable
+                containerStyle={s.savedPlanCardWrap}
+                accessibilityRole="button"
+                accessibilityLabel="Open your saved meal plan"
+                onPress={() => router.push('/plan')}
+                style={s.savedPlanCard}
+              >
+                <View style={s.savedPlanCopy}>
+                  <Text style={s.savedPlanKicker}>SAVED MEAL PLAN</Text>
+                  <Text style={s.savedPlanTitle}>
+                    {plan.days} {plan.days === 1 ? 'day' : 'days'} · {plan.mealsPerDay} {plan.mealsPerDay === 1 ? 'meal' : 'meals'} a day
+                  </Text>
+                  <Text style={s.savedPlanMeta}>
+                    {plan.people} {plan.people === 1 ? 'person' : 'people'} · Estimated total {pesoShort(planTotal(plan, ownedSet))}
+                  </Text>
+                </View>
+                <MaterialCommunityIcons name="chevron-right" size={26} color={C.accent} />
+              </InteractivePressable>
+              <InteractivePressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear saved plan and start fresh"
+                onPress={clearPlan}
+                style={s.clearPlanButton}
+              >
+                <MaterialCommunityIcons name="delete-outline" size={23} color={colors.danger} />
+              </InteractivePressable>
+            </View>
+          ) : null}
 
           <View style={s.sectionHead}>
             <Text style={s.sectionTitle}>Categories</Text>
@@ -131,15 +177,21 @@ export default function DashboardScreen() {
             {CATEGORIES.map((c) => {
               const active = c === category;
               return (
-                <Pressable
+                <InteractivePressable
                   key={c}
                   accessibilityRole="button"
+                  accessibilityLabel={c}
                   accessibilityState={{ selected: active }}
                   onPress={() => setCategory(c)}
                   style={[s.chip, active && s.chipActive]}
                 >
+                  <MaterialCommunityIcons
+                    name={CATEGORY_ICONS[c]}
+                    size={18}
+                    color={active ? colors.brand : C.muted}
+                  />
                   <Text style={[s.chipText, active && s.chipTextActive]}>{c}</Text>
-                </Pressable>
+                </InteractivePressable>
               );
             })}
           </ScrollView>
@@ -150,11 +202,15 @@ export default function DashboardScreen() {
           </View>
           <View style={s.grid}>
             {shown.map((d) => (
-              <View
+              <InteractivePressable
                 key={d.name}
+                containerStyle={s.cardWrap}
+                accessibilityRole="button"
+                accessibilityLabel={`${d.name}, view recipe, about ${peso(d.perServing)} per serving`}
+                onPress={() =>
+                  router.push({ pathname: '/dish/[name]', params: { name: d.name } })
+                }
                 style={s.card}
-                accessible
-                accessibilityLabel={`${d.name}, ${d.kcal} calories, about ${peso(d.perServing)} per serving`}
               >
                 <View style={[s.photo, { backgroundColor: d.tint }]}>
                   {d.image ? (
@@ -179,7 +235,7 @@ export default function DashboardScreen() {
                     <Text style={s.priceText}>{peso(d.perServing)}</Text>
                   </View>
                 </View>
-              </View>
+              </InteractivePressable>
             ))}
           </View>
         </View>
@@ -187,20 +243,51 @@ export default function DashboardScreen() {
 
       <View style={s.footer}>
         <View style={[s.column, s.footerInner]}>
-          <Button
-            label={plan ? 'View meal plan' : 'Start planning'}
-            onPress={() => router.push(plan ? '/plan' : '/budget')}
-          />
-          {plan ? (
-            <Button
-              label="Make a new plan"
-              variant="secondary"
+          <View style={s.navBar}>
+            <NavItem icon="home-variant-outline" label="Home" active onPress={() => {}} />
+            <NavItem
+              icon="plus-circle-outline"
+              label={plan ? 'New plan' : 'Start'}
               onPress={() => router.push('/budget')}
             />
-          ) : null}
+            <NavItem
+              icon="silverware-fork-knife"
+              label="Meal plan"
+              disabled={!plan}
+              onPress={() => router.push('/plan')}
+            />
+          </View>
         </View>
       </View>
     </SafeAreaView>
+  );
+}
+function NavItem({
+  icon,
+  label,
+  active,
+  disabled,
+  onPress,
+}: {
+  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
+  label: string;
+  active?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <InteractivePressable
+      containerStyle={{ flex: 1 }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: !!active }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[s.navItem, active && s.navItemActive, disabled && s.navItemDisabled]}
+    >
+      <MaterialCommunityIcons name={icon} size={24} color={active ? C.accent : C.muted} />
+      <Text style={[s.navLabel, active && s.navLabelActive]}>{label}</Text>
+    </InteractivePressable>
   );
 }
 
@@ -214,7 +301,6 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   content: { paddingTop: 16, paddingBottom: 24 },
   column: { width: '100%', maxWidth: 520, alignSelf: 'center' },
-  pressed: { opacity: 0.85 },
 
   head: { paddingHorizontal: 20, gap: 2 },
   kicker: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: C.accent },
@@ -262,23 +348,57 @@ const s = StyleSheet.create({
   },
   bannerButtonText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: C.accent },
 
-  sectionHead: { paddingHorizontal: 20, marginTop: 24, gap: 2 },
-  sectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '800', color: C.ink },
-  sectionHint: { fontSize: 13, lineHeight: 18, color: C.muted },
-
-  chipRow: { paddingHorizontal: 20, paddingTop: 12, gap: 10 },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 18,
+  savedPlanRow: {
+    marginHorizontal: 20,
+    marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 8,
+  },
+  savedPlanCardWrap: { flex: 1 },
+  savedPlanCard: {
+    padding: 16,
     borderRadius: 20,
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.line,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
-  chipActive: { backgroundColor: C.accent, borderColor: C.accent },
-  chipText: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: C.ink },
-  chipTextActive: { color: '#FFFFFF' },
+  clearPlanButton: {
+    width: 52,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  savedPlanCopy: { flex: 1, gap: 4 },
+  savedPlanKicker: { fontSize: 11, lineHeight: 14, fontWeight: '800', letterSpacing: 0.8, color: C.accent },
+  savedPlanTitle: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: C.ink },
+  savedPlanMeta: { fontSize: 13, lineHeight: 18, color: C.muted },
+
+  sectionHead: { paddingHorizontal: 20, marginTop: 24, gap: 2 },
+  sectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '800', color: C.ink },
+  sectionHint: { fontSize: 13, lineHeight: 18, color: C.muted },
+
+  chipRow: { paddingHorizontal: 20, paddingTop: 12, gap: 8 },
+  chip: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: C.card,
+    borderWidth: 2,
+    borderColor: C.line,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  chipActive: { backgroundColor: colors.surface, borderColor: colors.brand },
+  chipText: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: C.muted },
+  chipTextActive: { color: colors.brand, fontWeight: '700' },
 
   grid: {
     flexDirection: 'row',
@@ -288,12 +408,15 @@ const s = StyleSheet.create({
     paddingTop: 12,
     rowGap: 14,
   },
+  cardWrap: { width: '48%' },
   card: {
-    width: '48%',
+    width: '100%',
     backgroundColor: C.card,
     borderRadius: 20,
     padding: 8,
     gap: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
     ...shadow,
   },
   photo: {
@@ -333,5 +456,27 @@ const s = StyleSheet.create({
   priceText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: '#FFFFFF' },
 
   footer: { backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line },
-  footerInner: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, gap: 2 },
+      footerInner: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
+  navBar: {
+    flexDirection: 'row',
+    gap: 4,
+    padding: 6,
+    borderRadius: 32,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    ...shadow,
+  },
+  navItem: {
+    flex: 1,
+    minHeight: 60,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  navItemActive: { backgroundColor: C.accentSoft },
+  navItemDisabled: { opacity: 0.4 },
+  navLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: C.muted },
+  navLabelActive: { color: C.accent, fontWeight: '700' },
 });

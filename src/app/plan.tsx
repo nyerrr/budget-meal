@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import {
   FlatList,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -11,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomNav } from '@/components/bottom-nav';
 import {
   Badge,
   Button,
@@ -22,6 +25,7 @@ import {
 } from '@/components/ui';
 import { usePlan } from '@/context/plan';
 import { duration, peso } from '@/lib/format';
+import { getDishImage } from '@/lib/dish-meta';
 import { dayLabel, mealLabel } from '@/lib/labels';
 import { budgetStatus, dishOf, slotCost, swapOptions } from '@/lib/plan';
 import { colors, layout, radius, spacing, tabularNums, tap, typography } from '@/theme';
@@ -78,7 +82,7 @@ export default function PlanScreen() {
                 <Text style={styles.summaryOverline}>ESTIMATED PLAN TOTAL</Text>
                 <Text style={styles.summaryHero}>{peso(status.total)}</Text>
                 <Text style={styles.summarySub}>
-                  of {peso(status.budget)} budget ? {plan.people}{' '}
+                  of {peso(status.budget)} budget · {plan.people}{' '}
                   {plan.people === 1 ? 'person' : 'people'}
                 </Text>
               </View>
@@ -110,22 +114,6 @@ export default function PlanScreen() {
             </View>
           </Card>
 
-          <View style={styles.quickActions}>
-            <Button
-              label="Shopping list"
-              size="md"
-              style={styles.quickActionBtn}
-              onPress={() => router.push('/shopping')}
-            />
-            <Button
-              label="Shuffle plan"
-              variant="secondary"
-              size="md"
-              style={styles.quickActionBtn}
-              onPress={() => build()}
-            />
-          </View>
-
           {plan.grid.map((row, day) => {
             const dayTotal = row.reduce(
               (sum, _name, meal) => sum + slotCost(dishOf(plan, day, meal), plan.people, ownedSet),
@@ -141,6 +129,7 @@ export default function PlanScreen() {
                 {row.map((_name, meal) => {
                   const dish = dishOf(plan, day, meal);
                   const cost = slotCost(dish, plan.people, ownedSet);
+                  const image = getDishImage(dish.name);
                   return (
                     <View
                       key={meal}
@@ -158,6 +147,15 @@ export default function PlanScreen() {
                           hovered && styles.mealMainHover,
                         ]}
                       >
+                        <View style={styles.thumb}>
+                          {image ? (
+                            <Image source={image} style={styles.thumbImage} resizeMode="cover" />
+                          ) : (
+                            <Text style={styles.thumbFallback}>{dish.name[0]}</Text>
+                          )}
+                        </View>
+
+                        <View style={styles.mealText}>
                         <Text style={styles.mealLabel}>
                           {mealLabel(meal, plan.mealsPerDay)}
                         </Text>
@@ -165,8 +163,9 @@ export default function PlanScreen() {
                           {dish.name}
                         </Text>
                         <Text style={styles.meta}>
-                          {duration(dish.cookMinutes)} ? {dish.equipment} ? Tap to swap
+                          {duration(dish.cookMinutes)} · {dish.equipment} · Tap to swap
                         </Text>
+                        </View>
                       </InteractivePressable>
 
                       <View style={styles.mealRight}>
@@ -193,16 +192,42 @@ export default function PlanScreen() {
             );
           })}
 
-          <View style={styles.bottomActions}>
-            <Button label="View shopping list" onPress={() => router.push('/shopping')} />
-            <Button
-              label="Edit pantry items"
-              variant="secondary"
-              onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
-            />
+          <View style={styles.planActions}>
+            <View style={styles.quickActions}>
+              <InteractivePressable
+                accessibilityRole="button"
+                accessibilityLabel="Open shopping list"
+                onPress={() => router.push('/shopping')}
+                style={({ hovered }) => [styles.actionButton, hovered && styles.actionButtonHover]}
+              >
+                <MaterialCommunityIcons name="cart-outline" size={21} color={colors.brand} />
+                <Text style={styles.actionButtonText}>Shopping list</Text>
+              </InteractivePressable>
+              <InteractivePressable
+                accessibilityRole="button"
+                accessibilityLabel="Shuffle meal plan"
+                onPress={() => build()}
+                style={({ hovered }) => [styles.actionButton, hovered && styles.actionButtonHover]}
+              >
+                <MaterialCommunityIcons name="shuffle-variant" size={21} color={colors.brand} />
+                <Text style={styles.actionButtonText}>Shuffle</Text>
+              </InteractivePressable>
+            </View>
+            <InteractivePressable
+              accessibilityRole="button"
+              accessibilityLabel="Save meal plan and return to dashboard"
+              onPress={() => router.replace('/')}
+              style={styles.savePlanButton}
+            >
+              <MaterialCommunityIcons name="content-save-check-outline" size={22} color={colors.onAccent} />
+              <Text style={styles.savePlanText}>Save plan</Text>
+            </InteractivePressable>
           </View>
+
         </View>
       </ScrollView>
+
+      <BottomNav active="plan" />
 
       {editing ? (
         <Modal
@@ -226,7 +251,7 @@ export default function PlanScreen() {
               <View style={styles.sheetHeader}>
                 <View style={styles.sheetTitleWrap}>
                   <Text style={styles.sheetOverline}>
-                    {dayLabel(editing.day)} ? {mealLabel(editing.meal, plan.mealsPerDay)}
+                    {dayLabel(editing.day)} · {mealLabel(editing.meal, plan.mealsPerDay)}
                   </Text>
                   <Text style={styles.sheetTitle}>Choose another dish</Text>
                 </View>
@@ -300,7 +325,7 @@ export default function PlanScreen() {
                         {item.isCurrent ? <Badge label="Current" tone="brand" /> : null}
                       </View>
                       <Text style={styles.optionMeta}>
-                        {duration(item.dish.cookMinutes)} ? {item.dish.equipment}
+                        {duration(item.dish.cookMinutes)} · {item.dish.equipment}
                       </Text>
                     </View>
                     <View style={styles.optionRight}>
@@ -395,12 +420,49 @@ const styles = StyleSheet.create({
   remainingOver: {
     color: colors.danger,
   },
+  planActions: {
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
   quickActions: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  quickActionBtn: {
+  actionButton: {
     flex: 1,
+    minHeight: tap.minHeight + 8,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  actionButtonHover: {
+    backgroundColor: colors.surfaceHover,
+  },
+  actionButtonText: {
+    ...typography.caption,
+    color: colors.text,
+    fontWeight: '700',
+  },
+  savePlanButton: {
+    minHeight: 56,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+  },
+  savePlanText: {
+    ...typography.body,
+    fontWeight: '700',
+    color: colors.onAccent,
   },
   dayCard: {
     gap: spacing.xs,
@@ -430,6 +492,27 @@ const styles = StyleSheet.create({
   },
   mealMainWrap: {
     flex: 1,
+  },
+  mealText: {
+    flex: 1,
+    gap: 2,
+  },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbImage: {
+    width: '100%',
+    height: '100%',
+  },
+  thumbFallback: {
+    ...typography.h3,
+    color: colors.muted,
   },
   mealMain: {
     minHeight: tap.minHeight,
@@ -467,22 +550,20 @@ const styles = StyleSheet.create({
   },
   recipeBtn: {
     borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
+    borderColor: colors.brand,
+    backgroundColor: colors.brand,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.xs,
   },
   recipeBtnHover: {
-    backgroundColor: colors.surfaceHover,
+    backgroundColor: colors.brandHover,
+    borderColor: colors.brandHover,
   },
   recipeBtnText: {
     ...typography.caption,
     fontWeight: '600',
-    color: colors.text,
-  },
-  bottomActions: {
-    gap: spacing.sm,
+    color: colors.onAccent,
   },
   backdrop: {
     flex: 1,
@@ -566,7 +647,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceHover,
   },
   optionCurrent: {
-    backgroundColor: colors.brandSoft,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.brand,
   },
   optionText: {
     flex: 1,

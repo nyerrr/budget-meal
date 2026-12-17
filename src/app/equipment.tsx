@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   rowActive: {
     borderColor: colors.brand,
-    backgroundColor: colors.brandSoft,
+    backgroundColor: colors.surface,
   },
   text: {
     flex: 1,

@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomNav } from '@/components/bottom-nav';
 import { StepProgress } from '@/components/step';
 import {
   Badge,
@@ -200,27 +201,39 @@ export default function PantryScreen() {
               />
             </View>
           ) : null}
+
+          {editing ? (
+            <View style={styles.editSummary}>
+              <Text style={styles.footerText}>
+                {owned.length === 0
+                  ? 'Nothing selected yet'
+                  : `${owned.length} ${owned.length === 1 ? 'item' : 'items'} at home`}
+              </Text>
+              {savings > 0.01 ? <Badge label={`Saves ${peso(savings)}`} tone="sage" /> : null}
+            </View>
+          ) : null}
         </View>
       </ScrollView>
 
-      <View
-        style={[
-          styles.footerWrap,
-          { paddingBottom: Math.max(insets.bottom, spacing.lg) },
-        ]}
-      >
-        <View style={styles.footerInner}>
-          <View style={styles.footerMetaRow}>
-            <Text style={styles.footerText}>
-              {owned.length === 0
-                ? 'Nothing selected yet'
-                : `${owned.length} ${owned.length === 1 ? 'item' : 'items'} at home`}
-            </Text>
-            {savings > 0.01 ? <Badge label={`Saves ${peso(savings)}`} tone="sage" /> : null}
+      {editing ? (
+        <BottomNav active="pantry" />
+      ) : (
+        <View
+          style={[styles.footerWrap, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}
+        >
+          <View style={styles.footerInner}>
+            <View style={styles.footerMetaRow}>
+              <Text style={styles.footerText}>
+                {owned.length === 0
+                  ? 'Nothing selected yet'
+                  : `${owned.length} ${owned.length === 1 ? 'item' : 'items'} at home`}
+              </Text>
+              {savings > 0.01 ? <Badge label={`Saves ${peso(savings)}`} tone="sage" /> : null}
+            </View>
+            <Button label="Build my plan" onPress={primaryAction} />
           </View>
-          <Button label={editing ? 'Back to the list' : 'Build my plan'} onPress={primaryAction} />
         </View>
-      </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -280,7 +293,7 @@ function QuickPick({
       ]}
     >
       <Text style={[styles.pickText, active && styles.pickTextActive]}>
-        {active ? `? ${label}` : label}
+        {active ? `✓ ${label}` : label}
       </Text>
     </InteractivePressable>
   );
@@ -358,7 +371,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     borderRadius: radius.sm,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
@@ -367,11 +380,11 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   pickActive: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.surface,
     borderColor: colors.sage,
   },
   pickActiveHover: {
-    backgroundColor: colors.sageHover,
+    backgroundColor: colors.surface,
     borderColor: colors.sageHover,
   },
   pickText: {
@@ -380,7 +393,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   pickTextActive: {
-    color: colors.onAccent,
+    color: colors.sage,
+    fontWeight: '700',
   },
   groupCard: {
     padding: 0,
@@ -422,6 +436,14 @@ const styles = StyleSheet.create({
   },
   clearRow: {
     alignItems: 'center',
+  },
+  editSummary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    paddingTop: spacing.md,
   },
   footerWrap: {
     paddingHorizontal: spacing.lg,

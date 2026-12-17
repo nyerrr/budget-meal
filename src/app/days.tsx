@@ -142,7 +142,7 @@ const s = StyleSheet.create({
     minHeight: 72,
     borderRadius: 20,
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
@@ -150,10 +150,10 @@ const s = StyleSheet.create({
     ...shadow,
   },
   tileFull: { width: '100%' },
-  tileActive: { backgroundColor: colors.brand, borderColor: colors.brand },
+  tileActive: { backgroundColor: colors.surface, borderColor: colors.brand },
   tileNum: { fontSize: 24, lineHeight: 28, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
   tileUnit: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
-  tileTextActive: { color: '#FFFFFF' },
+  tileTextActive: { color: colors.brand },
 
   note: { fontSize: 12, lineHeight: 16, color: colors.muted },
 });

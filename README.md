@@ -103,7 +103,7 @@ scripts/        verification scripts
 
 ## Known gaps
 
-- Budget, pantry, and plan are not persisted yet — a reload starts over
+- One active plan, the last two plans, and ticked shopping items are saved on device
 - No browse/search screen over the 50 dishes, and no price editor
 - No EAS build config; not yet installed on a physical device
 

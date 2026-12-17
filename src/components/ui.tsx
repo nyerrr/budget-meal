@@ -264,7 +264,13 @@ export function Checkbox({
         checked && (tone === 'sage' ? styles.checkboxSage : styles.checkboxBrand),
       ]}
     >
-      {checked ? <Text style={styles.checkmark}>✓</Text> : null}
+      {checked ? (
+        <Text
+          style={[styles.checkmark, tone === 'sage' ? styles.checkmarkSage : styles.checkmarkBrand]}
+        >
+          ✓
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -402,7 +408,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
@@ -411,11 +417,11 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   chipActive: {
-    backgroundColor: colors.brand,
+    backgroundColor: colors.surface,
     borderColor: colors.brand,
   },
   chipActiveHover: {
-    backgroundColor: colors.brandHover,
+    backgroundColor: colors.surface,
     borderColor: colors.brandHover,
   },
   chipText: {
@@ -424,7 +430,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   chipTextActive: {
-    color: colors.onAccent,
+    color: colors.brand,
+    fontWeight: '700',
   },
   button: {
     minHeight: 56,
@@ -541,18 +548,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   checkboxBrand: {
-    backgroundColor: colors.brand,
+    backgroundColor: colors.surface,
     borderColor: colors.brand,
+    borderWidth: 2,
   },
   checkboxSage: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.surface,
     borderColor: colors.sage,
+    borderWidth: 2,
   },
   checkmark: {
-    color: colors.onAccent,
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 16,
+  },
+  checkmarkBrand: {
+    color: colors.brand,
+  },
+  checkmarkSage: {
+    color: colors.sage,
   },
   sectionHeader: {
     flexDirection: 'row',

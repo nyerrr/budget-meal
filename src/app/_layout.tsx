@@ -1,15 +1,32 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/back-button';
-import { PlanProvider } from '@/context/plan';
+import { PlanProvider, usePlan } from '@/context/plan';
 import { colors, typography } from '@/theme';
+
+/** One saved plan: open it on launch instead of dropping the user on the dashboard. */
+function OpenSavedPlan() {
+  const { hydrated, plan } = usePlan();
+  const router = useRouter();
+  const checked = useRef(false);
+
+  useEffect(() => {
+    if (checked.current || !hydrated) return;
+    checked.current = true;
+    if (plan) router.replace('/plan');
+  }, [hydrated, plan, router]);
+
+  return null;
+}
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <StatusBar style="dark" />
       <PlanProvider>
+        <OpenSavedPlan />
         <Stack
           screenOptions={{
             headerShadowVisible: false,

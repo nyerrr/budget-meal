@@ -52,12 +52,14 @@ export default function DishScreen() {
           {image ? (
             <View style={styles.mediaBanner}>
               <Image source={image} style={styles.heroImage} resizeMode="cover" />
+              <View style={styles.mediaScrim} />
+              <Text style={styles.mediaTitle}>{dish.name}</Text>
             </View>
           ) : null}
 
           <View style={styles.heroBody}>
             <View style={styles.heroHeaderRow}>
-              <Text style={styles.dishName}>{dish.name}</Text>
+              {image ? null : <Text style={styles.dishName}>{dish.name}</Text>}
               <Badge label={`${peso(effective)} / serving`} tone="brand" />
             </View>
 
@@ -192,10 +194,22 @@ const styles = StyleSheet.create({
     height: 176,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+    justifyContent: 'flex-end',
   },
   heroImage: {
+    ...StyleSheet.absoluteFill,
     width: '100%',
     height: '100%',
+  },
+  mediaScrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.backdrop,
+  },
+  mediaTitle: {
+    ...typography.h1,
+    color: colors.onAccent,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
   },
   heroBody: {
     padding: spacing.lg,

@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     paddingVertical: spacing.md,
@@ -85,11 +85,11 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   tileActive: {
-    backgroundColor: colors.brand,
+    backgroundColor: colors.surface,
     borderColor: colors.brand,
   },
   tileActiveHover: {
-    backgroundColor: colors.brandHover,
+    backgroundColor: colors.surface,
     borderColor: colors.brandHover,
   },
   tileValue: {
@@ -102,10 +102,10 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   tileTextActive: {
-    color: colors.onAccent,
+    color: colors.brand,
   },
   tileSubActive: {
-    color: colors.onAccent,
+    color: colors.brand,
   },
   infoCard: {
     gap: spacing.xs,

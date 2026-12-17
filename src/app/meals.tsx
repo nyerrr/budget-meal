@@ -70,7 +70,7 @@ export default function MealsScreen() {
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Total meals</Text>
           <Text style={styles.summaryValue}>
-            {slots} {slots === 1 ? 'meal' : 'meals'} ? {people}{' '}
+            {slots} {slots === 1 ? 'meal' : 'meals'} · {people}{' '}
             {people === 1 ? 'person' : 'people'}
           </Text>
         </View>

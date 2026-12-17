@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomNav } from '@/components/bottom-nav';
 import {
   Badge,
   Button,
@@ -19,8 +19,7 @@ import { colors, layout, spacing, tabularNums, tap, typography } from '@/theme';
 
 export default function ShoppingScreen() {
   const insets = useSafeAreaInsets();
-  const { plan, budget, ownedSet } = usePlan();
-  const [basket, setBasket] = useState<string[]>([]);
+  const { plan, budget, ownedSet, basket, toggleBasket, clearBasket } = usePlan();
 
   if (!plan) {
     return (
@@ -55,154 +54,151 @@ export default function ShoppingScreen() {
     basketSet.has(`${item.name}-${item.unit}`),
   ).length;
 
-  const toggleBasket = (key: string) => {
-    setBasket((current) =>
-      current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
-    );
-  };
-
   return (
-    <ScrollView
-      style={styles.flex}
-      contentContainerStyle={[
-        styles.scrollContent,
-        { paddingBottom: Math.max(insets.bottom, spacing.xl) + spacing.lg },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.container}>
-        <Card style={styles.summary}>
-          <View style={styles.summaryHeader}>
-            <Text style={styles.summaryOverline}>
-              {list.meals} {list.meals === 1 ? 'MEAL' : 'MEALS'} ? {plan.days}{' '}
-              {plan.days === 1 ? 'DAY' : 'DAYS'} ? {plan.people}{' '}
-              {plan.people === 1 ? 'PERSON' : 'PEOPLE'}
-            </Text>
-            <Badge
-              label={over ? 'Over budget' : 'Within budget'}
-              tone={over ? 'danger' : 'sage'}
-            />
-          </View>
-
-          <View style={styles.heroRow}>
-            <Text style={styles.heroLabel}>Estimated to buy</Text>
-            <Text style={styles.heroTotal}>{peso(list.toBuyTotal)}</Text>
-          </View>
-
-          <Divider style={styles.divider} />
-
-          {list.savedTotal > 0.01 ? (
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Saved from pantry</Text>
-              <Text style={styles.savedValue}>−{peso(list.savedTotal)}</Text>
+    <View style={styles.flex}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, spacing.xl) + spacing.lg },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          <Card style={styles.summary}>
+            <View style={styles.summaryHeader}>
+              <Text style={styles.summaryOverline}>
+                {list.meals} {list.meals === 1 ? 'MEAL' : 'MEALS'} · {plan.days}{' '}
+                {plan.days === 1 ? 'DAY' : 'DAYS'} · {plan.people}{' '}
+                {plan.people === 1 ? 'PERSON' : 'PEOPLE'}
+              </Text>
+              <Badge
+                label={over ? 'Over budget' : 'Within budget'}
+                tone={over ? 'danger' : 'sage'}
+              />
             </View>
-          ) : null}
 
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Without pantry</Text>
-            <Text style={styles.summaryValue}>{peso(list.fullTotal)}</Text>
-          </View>
+            <View style={styles.heroRow}>
+              <Text style={styles.heroLabel}>Estimated to buy</Text>
+              <Text style={styles.heroTotal}>{peso(list.toBuyTotal)}</Text>
+            </View>
 
-          <Text style={[styles.budgetLine, over && styles.budgetOver]}>
-            {over
-              ? `Over your ${peso(budget)} budget by ${peso(Math.abs(remainder))}`
-              : `${peso(remainder)} left from your ${peso(budget)} budget`}
-          </Text>
-        </Card>
+            <Divider style={styles.divider} />
 
-        <SectionHeader
-          title="To buy"
-          hint={
-            toBuyItems.length > 0
-              ? 'Tap items to check them off in your basket'
-              : undefined
-          }
-          right={
-            toBuyItems.length > 0 ? (
-              <View style={styles.basketMeta}>
-                <Badge
-                  label={`${checkedCount}/${toBuyItems.length} checked`}
-                  tone={checkedCount === toBuyItems.length ? 'sage' : 'neutral'}
-                />
-                {checkedCount > 0 ? (
-                  <Button
-                    label="Reset"
-                    variant="ghost"
-                    size="md"
-                    onPress={() => setBasket([])}
+            {list.savedTotal > 0.01 ? (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Saved from pantry</Text>
+                <Text style={styles.savedValue}>−{peso(list.savedTotal)}</Text>
+              </View>
+            ) : null}
+
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Without pantry</Text>
+              <Text style={styles.summaryValue}>{peso(list.fullTotal)}</Text>
+            </View>
+
+            <Text style={[styles.budgetLine, over && styles.budgetOver]}>
+              {over
+                ? `Over your ${peso(budget)} budget by ${peso(Math.abs(remainder))}`
+                : `${peso(remainder)} left from your ${peso(budget)} budget`}
+            </Text>
+          </Card>
+
+          <SectionHeader
+            title="To buy"
+            hint={
+              toBuyItems.length > 0
+                ? 'Tap items to check them off in your basket'
+                : undefined
+            }
+            right={
+              toBuyItems.length > 0 ? (
+                <View style={styles.basketMeta}>
+                  <Badge
+                    label={`${checkedCount}/${toBuyItems.length} checked`}
+                    tone={checkedCount === toBuyItems.length ? 'sage' : 'neutral'}
+                  />
+                  {checkedCount > 0 ? (
+                    <Button
+                      label="Reset"
+                      variant="ghost"
+                      size="md"
+                      onPress={clearBasket}
+                    />
+                  ) : null}
+                </View>
+              ) : undefined
+            }
+          />
+
+          <Card style={styles.itemsCard}>
+            {toBuyItems.length === 0 ? (
+              <Text style={styles.emptyRow}>
+                Nothing left to buy — your pantry covers every ingredient.
+              </Text>
+            ) : (
+              toBuyItems.map((item, index) => {
+                const key = `${item.name}-${item.unit}`;
+                return (
+                  <CheckableItemRow
+                    key={key}
+                    item={item}
+                    checked={basketSet.has(key)}
+                    last={index === toBuyItems.length - 1}
+                    onToggle={() => toggleBasket(key)}
+                  />
+                );
+              })
+            )}
+          </Card>
+
+          {list.owned.length > 0 || list.riceOwned ? (
+            <>
+              <SectionHeader
+                title="Already at home"
+                hint="Excluded from your palengke budget"
+              />
+              <Card variant="muted" style={styles.itemsCard}>
+                {list.owned.map((item, index) => (
+                  <OwnedItemRow
+                    key={`${item.name}-${item.unit}`}
+                    item={item}
+                    last={index === list.owned.length - 1 && !list.riceOwned}
+                  />
+                ))}
+                {list.riceOwned ? (
+                  <OwnedItemRow
+                    item={{
+                      name: 'rice',
+                      unit: 'g',
+                      qty: list.riceGrams,
+                      cost: list.riceCost,
+                      owned: true,
+                    }}
+                    last
                   />
                 ) : null}
-              </View>
-            ) : undefined
-          }
-        />
+              </Card>
+            </>
+          ) : null}
 
-        <Card style={styles.itemsCard}>
-          {toBuyItems.length === 0 ? (
-            <Text style={styles.emptyRow}>
-              Nothing left to buy ? your pantry covers every ingredient.
-            </Text>
-          ) : (
-            toBuyItems.map((item, index) => {
-              const key = `${item.name}-${item.unit}`;
-              return (
-                <CheckableItemRow
-                  key={key}
-                  item={item}
-                  checked={basketSet.has(key)}
-                  last={index === toBuyItems.length - 1}
-                  onToggle={() => toggleBasket(key)}
-                />
-              );
-            })
-          )}
-        </Card>
+          <Text style={styles.footnote}>
+            Prices are based on kilo, bundle, or can market estimates. Unlisted side rice is
+            estimated at {peso(RICE_PRICE_PER_GRAM * 1000)} per kilo. Cooking fuel and minor
+            seasonings are excluded.
+          </Text>
 
-        {list.owned.length > 0 || list.riceOwned ? (
-          <>
-            <SectionHeader
-              title="Already at home"
-              hint="Excluded from your palengke budget"
+          <View style={styles.actions}>
+            <Button
+              label="Edit pantry"
+              onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
             />
-            <Card variant="muted" style={styles.itemsCard}>
-              {list.owned.map((item, index) => (
-                <OwnedItemRow
-                  key={`${item.name}-${item.unit}`}
-                  item={item}
-                  last={index === list.owned.length - 1 && !list.riceOwned}
-                />
-              ))}
-              {list.riceOwned ? (
-                <OwnedItemRow
-                  item={{
-                    name: 'rice',
-                    unit: 'g',
-                    qty: list.riceGrams,
-                    cost: list.riceCost,
-                    owned: true,
-                  }}
-                  last
-                />
-              ) : null}
-            </Card>
-          </>
-        ) : null}
-
-        <Text style={styles.footnote}>
-          Prices are based on kilo, bundle, or can market estimates. Unlisted side rice is
-          estimated at {peso(RICE_PRICE_PER_GRAM * 1000)} per kilo. Cooking fuel and minor
-          seasonings are excluded.
-        </Text>
-
-        <View style={styles.actions}>
-          <Button
-            label="Edit pantry"
-            onPress={() => router.push({ pathname: '/pantry', params: { edit: '1' } })}
-          />
-          <Button label="Back to meal plan" variant="secondary" onPress={() => router.back()} />
+            <Button label="Back to meal plan" variant="secondary" onPress={() => router.back()} />
+          </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      <BottomNav active="shopping" />
+    </View>
   );
 }
 
